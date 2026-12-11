@@ -1,46 +1,84 @@
 :root {
-  /* Approved Typography (B1: Manrope + Geist Mono for code/numeric data only) */
+  /* Typography: Manrope + Geist Mono */
   --font-sans: "Manrope", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
-  /* Approved Dark Mode Background Colors (B4: flat surfaces only, zero background gradients) */
-  --bg-0: #000000;
-  --bg-1: #181818;
-  --bg-2: #1f1f1f;
-  --bg-3: #272727;
-  --bg-4: #313131;
-  --bg-warm: #131209;
+  /* Spatial Deep Canvas & Liquid Glass Surfaces */
+  --canvas-deep: #050814;
+  --canvas-mid: #091024;
 
-  /* Translucent Navigation & Mobile Overlay Surfaces (B7) */
-  --bg-nav-glass: rgb(24 24 24 / 0.8);
-  --bg-menu-glass: rgb(0 0 0 / 0.94);
-  --bg-backdrop: rgb(0 0 0 / 0.76);
+  --glass-fill: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.14) 0%,
+    rgb(255 255 255 / 0.05) 50%,
+    rgb(125 211 252 / 0.09) 100%
+  );
+  --glass-fill-strong: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.2) 0%,
+    rgb(255 255 255 / 0.08) 52%,
+    rgb(56 189 248 / 0.14) 100%
+  );
+  --glass-fill-featured: linear-gradient(
+    140deg,
+    rgb(56 189 248 / 0.22) 0%,
+    rgb(99 102 241 / 0.12) 52%,
+    rgb(255 255 255 / 0.1) 100%
+  );
+  --glass-fill-well: rgb(6 11 25 / 0.48);
+  --glass-nav: linear-gradient(
+    135deg,
+    rgb(255 255 255 / 0.16) 0%,
+    rgb(255 255 255 / 0.06) 100%
+  );
+  --glass-menu: rgb(5 9 22 / 0.86);
+  --glass-dialog: linear-gradient(
+    145deg,
+    rgb(18 27 52 / 0.88) 0%,
+    rgb(9 14 30 / 0.92) 100%
+  );
+  --bg-backdrop: rgb(3 6 16 / 0.72);
 
-  /* Text Hierarchy (single neutral family, zero mixed warm/cool grays) */
-  --text-primary: #ffffff;
-  --text-secondary: #b5b5b5;
-  --text-muted: #8a8a8a;
-  --text-faint: rgb(255 255 255 / 0.28);
-  --text-inverse: #000000;
+  /* Refractive Rim Borders & Specular Highlights */
+  --glass-border: rgb(255 255 255 / 0.2);
+  --glass-border-bright: rgb(255 255 255 / 0.36);
+  --glass-border-accent: rgb(125 211 252 / 0.55);
 
-  /* Single Accent (< 80% saturation: HSL(36, 59%, 59%)) */
-  --accent: #d4a359;
-  --accent-hover: #dfc686;
-  --accent-border: rgb(212 163 89 / 0.42);
+  --glass-shadow:
+    0 24px 60px rgb(2 6 23 / 0.56),
+    inset 0 1px 0 rgb(255 255 255 / 0.42),
+    inset 1px 0 0 rgb(255 255 255 / 0.16),
+    inset 0 -1px 1px rgb(125 211 252 / 0.16);
 
-  /* Semantic Feedback (< 80% saturation) */
-  --state-ok: #52a878;
-  --state-error: #d95c50;
-  --state-error-bg: #1f1f1f;
+  --glass-shadow-hover:
+    0 28px 68px rgb(8 20 52 / 0.68),
+    0 0 32px rgb(56 189 248 / 0.16),
+    inset 0 1.5px 0 rgb(255 255 255 / 0.58),
+    inset 1px 0 0 rgb(255 255 255 / 0.24),
+    inset 0 -1px 2px rgb(56 189 248 / 0.28);
 
-  /* Borders */
-  --border-base: #272727;
-  --border-strong: #313131;
+  --glass-blur: blur(26px) saturate(185%);
 
-  /* Tinted Subtle Shadow (one top light source) */
-  --shadow-elevated: 0 16px 40px rgb(0 0 0 / 0.55);
+  /* Text Hierarchy on Glass */
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-faint: rgb(248 250 252 / 0.28);
+  --text-inverse: #040814;
 
-  /* Approved Spacing Scale (B2: ONLY these exact 13 values) */
+  /* Living Liquid Accents */
+  --accent: #7dd3fc;
+  --accent-bright: #bae6fd;
+  --accent-cyan: #38bdf8;
+  --accent-indigo: #818cf8;
+  --accent-amber: #fbbf24;
+
+  /* Semantic Feedback */
+  --state-ok: #34d399;
+  --state-error: #fb7185;
+  --state-error-bg: rgb(244 63 94 / 0.14);
+
+  /* Approved Spacing Scale (0..96px) */
   --spacing-0: 0px;
   --spacing-25: 2px;
   --spacing-50: 4px;
@@ -55,7 +93,7 @@
   --spacing-800: 80px;
   --spacing-900: 96px;
 
-  /* Approved Tailwind Corner Radius Scale (B3) */
+  /* Tailwind Corner Radius Scale */
   --rounded-xs: 2px;
   --rounded-sm: 4px;
   --rounded-md: 6px;
@@ -65,40 +103,41 @@
   --rounded-3xl: 24px;
   --rounded-full: 9999px;
 
-  /* Approved Tailwind Type Scale (B1) */
-  --size-xs: 0.75rem;      /* 12px */
-  --lh-xs: 1rem;           /* 16px */
-  --size-sm: 0.875rem;     /* 14px */
-  --lh-sm: 1.25rem;        /* 20px */
-  --size-base: 1rem;       /* 16px */
-  --lh-base: 1.5rem;       /* 24px */
-  --size-lg: 1.125rem;     /* 18px */
-  --lh-lg: 1.75rem;        /* 28px */
-  --size-xl: 1.25rem;      /* 20px */
-  --lh-xl: 1.75rem;        /* 28px */
-  --size-2xl: 1.5rem;      /* 24px */
-  --lh-2xl: 2rem;          /* 32px */
-  --size-3xl: 1.875rem;    /* 30px */
-  --lh-3xl: 2.25rem;       /* 36px */
-  --size-4xl: 2.25rem;     /* 36px */
-  --lh-4xl: 2.5rem;        /* 40px */
-  --size-5xl: 3rem;        /* 48px */
-  --lh-5xl: 1;             /* 48px */
-  --size-6xl: 3.75rem;     /* 60px */
-  --lh-6xl: 1;             /* 60px */
+  /* Tailwind Type Scale */
+  --size-xs: 0.75rem;
+  --lh-xs: 1rem;
+  --size-sm: 0.875rem;
+  --lh-sm: 1.25rem;
+  --size-base: 1rem;
+  --lh-base: 1.5rem;
+  --size-lg: 1.125rem;
+  --lh-lg: 1.75rem;
+  --size-xl: 1.25rem;
+  --lh-xl: 1.75rem;
+  --size-2xl: 1.5rem;
+  --lh-2xl: 2rem;
+  --size-3xl: 1.875rem;
+  --lh-3xl: 2.25rem;
+  --size-4xl: 2.25rem;
+  --lh-4xl: 2.5rem;
+  --size-5xl: 3rem;
+  --lh-5xl: 1.06;
+  --size-6xl: 3.75rem;
+  --lh-6xl: 1.05;
 
-  /* Layout Constraints (B5 & Redesign Audit) */
-  --container-max: 80rem;  /* 1280px */
-  --hero-measure: 42.5rem; /* 680px */
+  /* Layout Constraints */
+  --container-max: 80rem;
+  --hero-measure: 42.5rem;
   --prose-measure: 65ch;
 
-  /* Approved Motion System (B7) */
+  /* Fluid Motion */
   --ease-base: cubic-bezier(0.22, 1, 0.36, 1);
   --dur-color: 300ms;
   --dur-move: 500ms;
   --dur-reveal: 700ms;
 
-  /* Z-Index Scale (nav above mobile menu so animated toggle button stays clickable) */
+  /* Z-Index Scale */
+  --z-aurora: 0;
   --z-base: 1;
   --z-grain: 2;
   --z-menu: 30;

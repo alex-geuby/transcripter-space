@@ -20,10 +20,16 @@ def _shared_shell(title: str, description: str, main_inner_html: str) -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/tokens.css?v=20261211b">
-  <link rel="stylesheet" href="/static/styles.css?v=20261211b">
+  <link rel="stylesheet" href="/static/tokens.css?v=20261211c">
+  <link rel="stylesheet" href="/static/styles.css?v=20261211c">
 </head>
 <body>
+  <div class="ambient-canvas" aria-hidden="true">
+    <div class="ambient-orb orb-cyan"></div>
+    <div class="ambient-orb orb-indigo"></div>
+    <div class="ambient-orb orb-aqua"></div>
+    <div class="ambient-orb orb-amber"></div>
+  </div>
   <a href="#main-content" class="skip-link button-sm">Перейти к основному содержанию</a>
 
   <div class="floating-nav-wrap">
@@ -402,7 +408,7 @@ def render_legal_document(slug: str) -> str:
         {nav_html}
       </div>
     </nav>
-    <article class="legal-article">
+    <article class="legal-article liquid-glass">
       {doc["html"]}
     </article>
     """
@@ -415,7 +421,7 @@ def render_legal_document(slug: str) -> str:
 
 def render_not_found_page() -> str:
     inner = f"""
-    <section class="final-cta-card">
+    <section class="final-cta-card liquid-glass">
       <div class="flag-badge flag-badge-accent caption-3 mono-num">Код ответа 404</div>
       <h1 class="heading-2">Такой страницы на сайте нет</h1>
       <p class="body-3 hero-submeasure">
