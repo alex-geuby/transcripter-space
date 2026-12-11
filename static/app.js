@@ -505,9 +505,9 @@
   const closeBtn = document.getElementById("checkout-close-btn");
 
   const PLANS = {
-    start_120: { name: "Пакет Старт (120 минут)", price: "390 ₽", priceRub: 390 },
-    pro_600: { name: "Пакет Профи (600 минут)", price: "1 490 ₽", priceRub: 1490 },
-    biz_2000: { name: "Пакет Бизнес (2 000 минут)", price: "3 990 ₽", priceRub: 3990 },
+    start_120: { name: "Пакет Старт (120 минут)", price: "249 ₽", priceRub: 249 },
+    pro_500: { name: "Пакет Профи (500 минут)", price: "790 ₽", priceRub: 790 },
+    biz_1500: { name: "Пакет Бизнес (1 500 минут)", price: "1 990 ₽", priceRub: 1990 },
   };
 
   const promoField = document.getElementById("checkout-promo");
@@ -519,8 +519,8 @@
   const fmtRub = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
 
   const syncDialogPriceUI = () => {
-    const planId = planInput ? planInput.value : "pro_600";
-    const meta = PLANS[planId] || PLANS.pro_600;
+    const planId = planInput ? planInput.value : "pro_500";
+    const meta = PLANS[planId] || PLANS.pro_500;
     const matched = activeWebPromo && activeWebPromo.applied && activeWebPromo.plan_id === planId;
     if (planNameEl) planNameEl.textContent = meta.name;
     if (matched && activeWebPromo.discount_rub > 0) {
@@ -544,7 +544,7 @@
 
   const applyWebPromo = async (silentIfEmpty = false) => {
     const raw = (promoField?.value || "").trim();
-    const planId = planInput ? planInput.value : "pro_600";
+    const planId = planInput ? planInput.value : "pro_500";
     if (!raw) {
       activeWebPromo = null;
       if (promoClearBtn) promoClearBtn.hidden = true;

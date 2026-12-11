@@ -20,8 +20,8 @@ def _shared_shell(title: str, description: str, main_inner_html: str) -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/tokens.css?v=20261211g">
-  <link rel="stylesheet" href="/static/styles.css?v=20261211g">
+  <link rel="stylesheet" href="/static/tokens.css?v=20261211h">
+  <link rel="stylesheet" href="/static/styles.css?v=20261211h">
 </head>
 <body>
   <div class="ambient-canvas" aria-hidden="true">
@@ -154,7 +154,7 @@ def _tariffs_table_html() -> str:
 
 
 OFFER_HTML = f"""
-<div><span class="flag-badge caption-4 mono-num">Российская Федерация, г. Екатеринбург | Редакция от 09.12.2026 г.</span></div>
+<div><span class="flag-badge caption-4 mono-num">Российская Федерация, г. Екатеринбург | Редакция от 11.12.2026 г.</span></div>
 <h1>Публичная оферта на заключение лицензионного договора о предоставлении права использования программы для ЭВМ «Transcripter»</h1>
 <p class="legal-lead">
   {LEGAL_ENTITY["name"]}, действующий на основании записи о государственной регистрации (ОГРНИП {LEGAL_ENTITY["ogrnip"]}, ИНН {LEGAL_ENTITY["inn"]}), именуемый далее «Лицензиар», публикует настоящую Публичную оферту (далее: «Оферта») в соответствии с пунктом 2 статьи 437 Гражданского кодекса Российской Федерации.
@@ -220,7 +220,7 @@ OFFER_HTML = f"""
 
 
 TERMS_HTML = f"""
-<div><span class="flag-badge caption-4 mono-num">Правила использования сервиса «Transcripter» | Редакция от 09.12.2026 г.</span></div>
+<div><span class="flag-badge caption-4 mono-num">Правила использования сервиса «Transcripter» | Редакция от 11.12.2026 г.</span></div>
 <h1>Пользовательское соглашение сервиса «Transcripter»</h1>
 <p class="legal-lead">
   Настоящее Пользовательское соглашение (далее: «Соглашение») регулирует правила доступа и допустимого использования сайта <a href="{SITE_URL}">{SITE_URL}</a>, приложения <a href="{MINIAPP_URL}">{MINIAPP_URL}</a> и бота в Telegram <a href="{BOT_URL}" rel="noopener">@{BOT_USERNAME}</a>, администрируемых {LEGAL_ENTITY["name"]} (далее: «Администрация»).
@@ -264,7 +264,7 @@ TERMS_HTML = f"""
 
 
 PRIVACY_HTML = f"""
-<div><span class="flag-badge caption-4 mono-num">В соответствии с законом № 152 ФЗ «О персональных данных» | Редакция от 09.12.2026 г.</span></div>
+<div><span class="flag-badge caption-4 mono-num">В соответствии с законом № 152 ФЗ «О персональных данных» | Редакция от 11.12.2026 г.</span></div>
 <h1>Политика конфиденциальности сервиса «Transcripter»</h1>
 <p class="legal-lead">
   Настоящая Политика конфиденциальности (далее: «Политика») определяет порядок обработки и защиты информации о физических лицах (далее: «Пользователи»), использующих сайт <a href="{SITE_URL}">{SITE_URL}</a>, приложение <a href="{MINIAPP_URL}">{MINIAPP_URL}</a> и бот в Telegram <a href="{BOT_URL}" rel="noopener">@{BOT_USERNAME}</a>, оператором которых является {LEGAL_ENTITY["name"]} (ИНН {LEGAL_ENTITY["inn"]}, ОГРНИП {LEGAL_ENTITY["ogrnip"]}, далее: «Оператор»).
@@ -320,7 +320,7 @@ PRIVACY_HTML = f"""
 
 
 CONSENT_HTML = f"""
-<div><span class="flag-badge caption-4 mono-num">В соответствии со ст. 9 Федерального закона № 152 ФЗ | Редакция от 09.12.2026 г.</span></div>
+<div><span class="flag-badge caption-4 mono-num">В соответствии со ст. 9 Федерального закона № 152 ФЗ | Редакция от 11.12.2026 г.</span></div>
 <h1>Согласие на обработку персональных данных</h1>
 <p class="legal-lead">
   Пользователя официального сайта <a href="{SITE_URL}">{SITE_URL}</a>, приложения <a href="{MINIAPP_URL}">{MINIAPP_URL}</a> и бота в Telegram <a href="{BOT_URL}" rel="noopener">@{BOT_USERNAME}</a> (программа для ЭВМ «Transcripter»).

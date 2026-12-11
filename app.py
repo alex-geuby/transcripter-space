@@ -21,7 +21,7 @@ from pydantic import BaseModel, Field
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from legal_docs import render_legal_document, render_not_found_page
-from tariffs import BOT_URL, BOT_USERNAME, LEGAL_ENTITY, MINIAPP_URL, PAID_TARIFFS, SITE_URL, TARIFFS, TARIFFS_BY_ID
+from tariffs import BOT_URL, BOT_USERNAME, LEGAL_ENTITY, MINIAPP_URL, PAID_TARIFFS, SITE_URL, TARIFFS, TARIFFS_BY_ID, resolve_plan_id
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
 log = logging.getLogger("transcripter-site")
@@ -120,7 +120,7 @@ class WebPaymentInitRequest(BaseModel):
 
 class PromoCheckRequest(BaseModel):
     code: str = Field(..., min_length=1, max_length=32)
-    plan_id: str = Field(default="pro_600", min_length=2, max_length=32)
+    plan_id: str = Field(default="pro_500", min_length=2, max_length=32)
 
 
 TG_PATTERN = re.compile(r"^(@?[A-Za-z0-9_]{4,32}|[0-9]{5,15})$")
@@ -178,7 +178,7 @@ async def api_promo_check(req: PromoCheckRequest):
     try:
         data = _post_json(
             f"{MINIAPP_API_BASE}/api/payments/promo/check",
-            {"code": code_clean, "plan_id": req.plan_id.strip()},
+            {"code": code_clean, "plan_id": resolve_plan_id(req.plan_id)},
             timeout=8.0,
         )
         return data
@@ -202,7 +202,8 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
             detail="Подтвердите согласие с Договором оферты, Пользовательским соглашением и обработкой персональных данных.",
         )
 
-    plan = TARIFFS_BY_ID.get(req.plan_id)
+    canonical_plan_id = resolve_plan_id(req.plan_id)
+    plan = TARIFFS_BY_ID.get(canonical_plan_id)
     if not plan or plan["is_free"] or plan["price_rub"] <= 0:
         raise HTTPException(status_code=400, detail="Выбран некорректный платный тариф.")
 

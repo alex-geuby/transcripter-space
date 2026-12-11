@@ -37,6 +37,17 @@ LEGAL_ENTITY = {
     "email": "neurozeon@gmail.com",
 }
 
+LEGACY_PLAN_ALIASES: Dict[str, str] = {
+    "pro_600": "pro_500",
+    "biz_2000": "biz_1500",
+}
+
+
+def resolve_plan_id(plan_id: str) -> str:
+    clean = (plan_id or "").strip()
+    return LEGACY_PLAN_ALIASES.get(clean, clean)
+
+
 TARIFFS: List[TariffPlan] = [
     {
         "id": "test_15",
@@ -60,8 +71,8 @@ TARIFFS: List[TariffPlan] = [
         "id": "start_120",
         "name": "Старт",
         "minutes": 120,
-        "price_rub": 390,
-        "per_min_rub": "3,25 ₽ / мин",
+        "price_rub": 249,
+        "per_min_rub": "2,08 ₽ / мин",
         "hours_label": "2 часа аудио или видео",
         "featured": False,
         "badge": "Разовый пакет",
@@ -69,44 +80,44 @@ TARIFFS: List[TariffPlan] = [
         "features": [
             "120 несгораемых минут без срока действия",
             "Загрузка файлов до 1 ГиБ через Telegram MiniApp",
-            "Распознавание речи OpenAI gpt-transcribe",
-            "Готовый .txt-отчет: саммари + таймкоды по 5 минут",
+            "Распознавание речи OpenAI gpt transcribe",
+            "Готовый отчет .txt: саммари и таймкоды по 5 минут",
         ],
         "is_free": False,
     },
     {
-        "id": "pro_600",
+        "id": "pro_500",
         "name": "Профи",
-        "minutes": 600,
-        "price_rub": 1490,
-        "per_min_rub": "2,48 ₽ / мин",
-        "hours_label": "10 часов аудио или видео",
+        "minutes": 500,
+        "price_rub": 790,
+        "per_min_rub": "1,58 ₽ / мин",
+        "hours_label": "8 часов 20 минут записи",
         "featured": True,
         "badge": "Основной выбор",
         "summary": "Оптимальный запас минут для регулярных планерок, исследований, подкастов и созвонов.",
         "features": [
-            "600 несгораемых минут (экономия 24% к пакету Старт)",
-            "Загрузка видео и аудио до 1 ГиБ + прямые HTTPS-ссылки",
-            "Автоопределение языка или точная фиксация командой /lang",
+            "500 несгораемых минут (выгода 24% к пакету Старт)",
+            "Загрузка видео и аудио до 1 ГиБ плюс прямые ссылки HTTPS",
+            "Автоопределение языка или фиксация командой /lang",
             "Структурная выжимка решений и полный транскрипт в чате",
         ],
         "is_free": False,
     },
     {
-        "id": "biz_2000",
+        "id": "biz_1500",
         "name": "Бизнес",
-        "minutes": 2000,
-        "price_rub": 3990,
-        "per_min_rub": "2,00 ₽ / мин",
-        "hours_label": "33 часа 20 минут записи",
+        "minutes": 1500,
+        "price_rub": 1990,
+        "per_min_rub": "1,33 ₽ / мин",
+        "hours_label": "25 часов записи",
         "featured": False,
         "badge": "Минимальная цена минуты",
         "summary": "Для редакций, продуктовых команд, аналитиков и интенсивного потока записей.",
         "features": [
-            "2 000 несгораемых минут (экономия 38% к пакету Старт)",
-            "Обработка длинных записей чанками без потери тайминга",
+            "1 500 несгораемых минут (выгода 36% к пакету Старт)",
+            "Обработка длинных записей блоками без потери тайминга",
             "История всех расшифровок и платежей в кабинете MiniApp",
-            "Онлайн-чек 54-ФЗ от АО «ТБанк» сразу после оплаты",
+            "Онлайн чек 54 ФЗ от АО «ТБанк» сразу после оплаты",
         ],
         "is_free": False,
     },
@@ -114,3 +125,6 @@ TARIFFS: List[TariffPlan] = [
 
 PAID_TARIFFS: List[TariffPlan] = [t for t in TARIFFS if not t["is_free"]]
 TARIFFS_BY_ID: Dict[str, TariffPlan] = {t["id"]: t for t in TARIFFS}
+for _old_id, _new_id in LEGACY_PLAN_ALIASES.items():
+    if _new_id in TARIFFS_BY_ID:
+        TARIFFS_BY_ID[_old_id] = TARIFFS_BY_ID[_new_id]
