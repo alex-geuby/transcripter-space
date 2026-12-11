@@ -1,5 +1,127 @@
 (() => {
-  /* 1. Specimen Console Tabs (`tabs` guide: selection follows focus + until-found + beforematch) */
+  document.documentElement.classList.add("js-ready");
+  const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+
+  /* 1. Floating Navigation & Full-Height Mobile Menu (B7) */
+  const menuToggle = document.getElementById("mobile-menu-toggle");
+  const mobileMenu = document.getElementById("mobile-menu-panel");
+  if (menuToggle && mobileMenu) {
+    const setMenuOpen = (open) => {
+      menuToggle.setAttribute("aria-expanded", String(open));
+      menuToggle.setAttribute("aria-label", open ? "Закрыть меню разделов" : "Открыть меню разделов");
+      mobileMenu.classList.toggle("is-open", open);
+      mobileMenu.setAttribute("aria-hidden", String(!open));
+    };
+
+    menuToggle.addEventListener("click", () => {
+      const next = menuToggle.getAttribute("aria-expanded") !== "true";
+      setMenuOpen(next);
+    });
+
+    mobileMenu.querySelectorAll("a").forEach((link) => {
+      link.addEventListener("click", () => setMenuOpen(false));
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && menuToggle.getAttribute("aria-expanded") === "true") {
+        setMenuOpen(false);
+        menuToggle.focus();
+      }
+    });
+  }
+
+  /* 2. Active Section Highlighting in Navigation via IntersectionObserver (B9) */
+  const navAnchors = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+  if (navAnchors.length && "IntersectionObserver" in window) {
+    const sectionMap = new Map();
+    navAnchors.forEach((a) => {
+      const sec = document.querySelector(a.getAttribute("href"));
+      if (sec) sectionMap.set(sec, a);
+    });
+    const navObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            navAnchors.forEach((a) => a.removeAttribute("aria-current"));
+            const activeLink = sectionMap.get(entry.target);
+            if (activeLink) activeLink.setAttribute("aria-current", "true");
+          }
+        });
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: 0 }
+    );
+    sectionMap.forEach((_a, sec) => navObserver.observe(sec));
+  }
+
+  /* 3. Section Scroll Reveals via IntersectionObserver (B7: once, no replay) */
+  const revealSections = document.querySelectorAll(".reveal-section");
+  if (revealSections.length && "IntersectionObserver" in window) {
+    const revealObs = new IntersectionObserver(
+      (entries, obs) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12, rootMargin: "0px 0px -40px 0px" }
+    );
+    revealSections.forEach((sec) => revealObs.observe(sec));
+  } else {
+    revealSections.forEach((sec) => sec.classList.add("is-visible"));
+  }
+
+  /* 4. Mandatory Tagline Word-by-Word Scroll Reveal (B11: rAF-throttled trigger line, reduced-motion safe) */
+  const taglineEl = document.getElementById("tagline-reveal-text");
+  if (taglineEl) {
+    const words = Array.from(taglineEl.querySelectorAll(".reveal-word"));
+    if (prefersReducedMotion) {
+      words.forEach((w) => w.classList.add("is-lit"));
+    } else if (words.length) {
+      let ticking = false;
+      const updateWords = () => {
+        ticking = false;
+        const rect = taglineEl.getBoundingClientRect();
+        const vh = window.innerHeight || document.documentElement.clientHeight;
+        const startY = vh * 0.82;
+        const endY = vh * 0.28;
+        const progress = Math.max(0, Math.min(1, (startY - rect.top) / Math.max(1, startY - endY)));
+        const litCount = Math.round(progress * words.length);
+        words.forEach((w, idx) => {
+          w.classList.toggle("is-lit", idx < litCount);
+        });
+      };
+
+      const requestTick = () => {
+        if (!ticking) {
+          ticking = true;
+          window.requestAnimationFrame(updateWords);
+        }
+      };
+
+      if ("IntersectionObserver" in window) {
+        const taglineObs = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                window.addEventListener("scroll", requestTick, { passive: true });
+                requestTick();
+              } else {
+                window.removeEventListener("scroll", requestTick);
+              }
+            });
+          },
+          { rootMargin: "120px 0px 120px 0px" }
+        );
+        taglineObs.observe(taglineEl);
+      } else {
+        words.forEach((w) => w.classList.add("is-lit"));
+      }
+    }
+  }
+
+  /* 5. Workspace Specimen Tabs (`tabs` guide: selection follows focus + until-found + beforematch) */
   const tablist = document.querySelector(".specimen-tablist");
   if (tablist) {
     const tabs = Array.from(tablist.querySelectorAll('[role="tab"]'));
@@ -22,9 +144,7 @@
           }
         }
       });
-      if (moveFocus) {
-        nextTab.focus();
-      }
+      if (moveFocus) nextTab.focus();
       if (typeof nextTab.scrollIntoView === "function") {
         nextTab.scrollIntoView({ block: "nearest", inline: "nearest" });
       }
@@ -33,9 +153,7 @@
     tabs.forEach((tab) => {
       tab.addEventListener("click", () => activateTab(tab, false));
       tab.addEventListener("keydown", (e) => {
-        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") {
-          return;
-        }
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
         e.preventDefault();
         const i = tabs.indexOf(tab);
         let nextIdx = i;
@@ -54,10 +172,36 @@
     });
   }
 
-  /* 2. Modal Dialog Light-Dismiss Fallback (`dialog` guide) */
+  /* 6. Side-by-Side Searchable FAQ Filter + Composed Empty State (B9 & Redesign Audit) */
+  const faqInput = document.getElementById("faq-search-input");
+  const faqResetBtn = document.getElementById("faq-reset-btn");
+  const faqEmpty = document.getElementById("faq-empty-state");
+  const faqItems = Array.from(document.querySelectorAll(".faq-entry"));
+  if (faqInput && faqItems.length) {
+    const filterFaq = () => {
+      const q = faqInput.value.trim().toLowerCase();
+      let shown = 0;
+      faqItems.forEach((item) => {
+        const match = !q || item.textContent.toLowerCase().includes(q);
+        item.hidden = !match;
+        if (match) shown += 1;
+      });
+      if (faqEmpty) faqEmpty.hidden = shown > 0;
+    };
+    faqInput.addEventListener("input", filterFaq);
+    if (faqResetBtn) {
+      faqResetBtn.addEventListener("click", () => {
+        faqInput.value = "";
+        filterFaq();
+        faqInput.focus();
+      });
+    }
+  }
+
+  /* 7. Modal Dialog Light-Dismiss Fallback (`dialog` guide) */
   if (typeof HTMLDialogElement !== "undefined" && !("closedBy" in HTMLDialogElement.prototype)) {
-    const isOutside = (e, dialog) => {
-      const r = dialog.getBoundingClientRect();
+    const isOutside = (e, dlg) => {
+      const r = dlg.getBoundingClientRect();
       return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
     };
     for (const dlg of document.querySelectorAll('dialog[closedby="any"]')) {
@@ -66,14 +210,12 @@
         pressedOutside = isOutside(e, dlg);
       });
       dlg.addEventListener("pointerup", (e) => {
-        if (pressedOutside && isOutside(e, dlg)) {
-          dlg.close();
-        }
+        if (pressedOutside && isOutside(e, dlg)) dlg.close();
       });
     }
   }
 
-  /* 3. Form Validation After Interaction + ARIA Sync (`validate-input-after-interaction` guide) */
+  /* 8. Form Validation After Interaction + ARIA Sync (`validate-input-after-interaction`) */
   const linkError = (el, shown) => {
     const errorId = el.dataset?.error;
     if (!errorId) return;
@@ -153,7 +295,6 @@
   };
 
   document.querySelectorAll("input, textarea").forEach((el) => syncAria(el));
-
   document.addEventListener(
     "blur",
     (e) => {
@@ -166,7 +307,6 @@
     },
     true
   );
-
   document.addEventListener("input", (e) => {
     if (!supportsUserInvalid && e.target.matches?.("input, textarea")) {
       const st = dirtyState.get(e.target) || { hasInteracted: false, hasBlurred: false };
@@ -175,7 +315,6 @@
     }
     if (e.target.hasAttribute?.("aria-invalid")) syncAria(e.target);
   });
-
   document.addEventListener(
     "change",
     (e) => {
@@ -186,7 +325,6 @@
     },
     true
   );
-
   document.addEventListener(
     "invalid",
     (e) => {
@@ -199,7 +337,7 @@
     true
   );
 
-  /* 4. T-Bank Checkout Modal Controller */
+  /* 9. T-Bank Checkout Modal with Skeleton Loading State (B9) */
   const dialog = document.getElementById("checkout-dialog");
   const planNameEl = document.getElementById("dialog-plan-name");
   const planPriceEl = document.getElementById("dialog-plan-price");
@@ -207,14 +345,15 @@
   const miniappPayLink = document.getElementById("miniapp-direct-pay-link");
   const submitBtn = document.getElementById("checkout-submit-btn");
   const submitLabel = document.getElementById("checkout-submit-label");
+  const skeletonBox = document.getElementById("checkout-skeleton");
   const feedbackBox = document.getElementById("checkout-feedback");
   const checkoutForm = document.getElementById("checkout-form");
   const closeBtn = document.getElementById("checkout-close-btn");
 
   const PLANS = {
-    start_120: { name: "Пакет Старт (120 минут)", price: "390 ₽", amount: 390 },
-    pro_600: { name: "Пакет Профи (600 минут)", price: "1 490 ₽", amount: 1490 },
-    biz_2000: { name: "Пакет Бизнес (2 000 минут)", price: "3 990 ₽", amount: 3990 },
+    start_120: { name: "Пакет Старт (120 минут)", price: "390 ₽" },
+    pro_600: { name: "Пакет Профи (600 минут)", price: "1 490 ₽" },
+    biz_2000: { name: "Пакет Бизнес (2 000 минут)", price: "3 990 ₽" },
   };
 
   if (dialog) {
@@ -224,11 +363,10 @@
         feedbackBox.hidden = true;
         feedbackBox.textContent = "";
       }
+      if (skeletonBox) skeletonBox.hidden = true;
     });
 
-    if (closeBtn) {
-      closeBtn.addEventListener("click", () => dialog.close("cancel"));
-    }
+    if (closeBtn) closeBtn.addEventListener("click", () => dialog.close("cancel"));
 
     document.querySelectorAll("[data-select-plan]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -237,7 +375,7 @@
         if (planInput) planInput.value = planId;
         if (planNameEl) planNameEl.textContent = meta.name;
         if (planPriceEl) planPriceEl.textContent = meta.price;
-        if (submitLabel) submitLabel.textContent = `Оплатить ${meta.price} через Т-Банк`;
+        if (submitLabel) submitLabel.textContent = `Оплатить ${meta.price} через Т Банк`;
         if (miniappPayLink) {
           miniappPayLink.href = `https://t.me/Transcription_Sammari_bot?start=pay_${encodeURIComponent(planId)}`;
         }
@@ -245,6 +383,7 @@
           feedbackBox.hidden = true;
           feedbackBox.textContent = "";
         }
+        if (skeletonBox) skeletonBox.hidden = true;
         dialog.showModal();
       });
     });
@@ -264,7 +403,7 @@
       const consent = document.getElementById("checkout-consent").checked;
 
       submitBtn.disabled = true;
-      submitBtn.dataset.loading = "true";
+      if (skeletonBox) skeletonBox.hidden = false;
       if (feedbackBox) {
         feedbackBox.hidden = true;
         feedbackBox.textContent = "";
@@ -289,27 +428,27 @@
         if (feedbackBox) {
           feedbackBox.hidden = false;
           feedbackBox.innerHTML = "";
-          const msgP = document.createElement("span");
-          msgP.textContent =
+          const msgSpan = document.createElement("span");
+          msgSpan.textContent =
             data.detail ||
-            "Платежный терминал Т-Кассы для сайта находится на финальном подключении. Откройте бота в Telegram, чтобы закрепить аккаунт и пополнить баланс в MiniApp: ";
+            "Платежный шлюз сайта ожидает активации ключей терминала. Откройте бота в Telegram для пополнения баланса в MiniApp: ";
           const botA = document.createElement("a");
           botA.href =
             data.miniapp_deeplink ||
             `https://t.me/Transcription_Sammari_bot?start=pay_${encodeURIComponent(planId)}`;
-          botA.textContent = "перейти в @Transcription_Sammari_bot";
+          botA.textContent = "открыть @Transcription_Sammari_bot";
           botA.rel = "noopener";
-          feedbackBox.append(msgP, botA);
+          feedbackBox.append(msgSpan, botA);
         }
       } catch (_err) {
         if (feedbackBox) {
           feedbackBox.hidden = false;
           feedbackBox.textContent =
-            "Не удалось связаться с платежным шлюзом. Проверьте соединение или перейдите к оплате через Telegram MiniApp.";
+            "Не удалось подключиться к платежному шлюзу. Проверьте сеть или откройте оплату в Telegram MiniApp.";
         }
       } finally {
+        if (skeletonBox) skeletonBox.hidden = true;
         submitBtn.disabled = false;
-        delete submitBtn.dataset.loading;
       }
     });
   }

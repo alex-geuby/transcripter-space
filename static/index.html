@@ -3,165 +3,270 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Transcripter | Расшифровка аудио и видео до 1 ГиБ с саммари в Telegram</title>
-  <meta name="description" content="Облачный сервис автоматической транскрибации аудио и видео до 1 ГиБ и генерации структурного саммари в Telegram-боте @Transcription_Sammari_bot.">
+  <title>Transcripter | Расшифровка аудио и видео до 1 ГиБ с выжимкой в Telegram</title>
+  <meta name="description" content="Расшифровка созвонов, интервью и лекций объемом до 1 ГиБ в Telegram. Распознавание речи OpenAI, выжимка решений и стенограмма с таймкодами. Стартовые 15 минут за 0 рублей.">
+  <link rel="canonical" href="https://transcripter.space/">
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Transcripter | Готовый протокол созвона за три минуты в Telegram">
+  <meta property="og:description" content="Загрузите аудио или видео до 1 ГиБ через Telegram MiniApp и получите выжимку решений и полный текст с таймкодами. Первые 15 минут бесплатно.">
+  <meta property="og:url" content="https://transcripter.space/">
+  <meta property="og:image" content="https://transcripter.space/static/og-card.svg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Transcripter | Расшифровка аудио и видео до 1 ГиБ">
+  <meta name="twitter:description" content="Выжимка решений и полная стенограмма по таймкодам прямо в Telegram. Первые 15 минут за 0 рублей.">
+  <meta name="twitter:image" content="https://transcripter.space/static/og-card.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/tokens.css">
   <link rel="stylesheet" href="/static/styles.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Какой максимальный размер файла можно отправить на расшифровку?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "В личный чат бота напрямую принимаются записи до 20 МБ. Через встроенное окно MiniApp (app.transcripter.space) и по прямым открытым ссылкам HTTPS принимаются аудио и видео объемом до 1 ГиБ."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Сгорают ли купленные минуты в конце месяца?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Нет. Все тарифы работают как несгораемые пакеты минут без абонентской платы и без автоматических продлений. Минуты расходуются только по фактической длительности ваших записей."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Как система понимает, кому начислить минуты после оплаты в Т Банке?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "При переходе к оплате через Telegram MiniApp ваш числовой Telegram ID определяется автоматически по криптографической подписи. При оплате с сайта вы указываете свой Telegram ID или имя профиля, и минуты зачисляются сразу после статуса CONFIRMED от шлюза Т Банка."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Какие форматы аудио и видео поддерживает сервис?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Принимаются голосовые сообщения и видеокружки Telegram, аудиофайлы mp3, m4a, ogg, opus, wav, flac, aac, а также видеозаписи mp4, mov, mkv, webm и avi."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Распознает ли сервис английскую и смешанную речь?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Да. По умолчанию модель OpenAI gpt transcribe автоматически определяет язык на каждом участке записи. При необходимости язык можно зафиксировать командой /lang ru или /lang en."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Где хранятся мои записи и удаляются ли исходные файлы?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Временные аудиофайлы создаются в изолированной директории с правами 0700 только на время распознавания и удаляются с сервера автоматически сразу после отправки текстового отчета в ваш чат."
+        }
+      }
+    ]
+  }
+  </script>
 </head>
 <body>
-  <header class="site-header">
-    <div class="container header-inner">
-      <a href="/" class="brand-link" aria-label="Transcripter: главная страница">
-        <span class="brand-mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 10v4"></path>
-            <path d="M8 7v10"></path>
-            <path d="M12 4v16"></path>
-            <path d="M16 8v8"></path>
-            <path d="M20 11v2"></path>
+  <a href="#main-content" class="skip-link button-sm">Перейти к основному содержанию</a>
+
+  <!-- B7: Floating Translucent Navigation -->
+  <div class="floating-nav-wrap">
+    <header class="floating-nav">
+      <a href="/" class="brand-link" aria-current="page" aria-label="Transcripter: главная страница">
+        <span class="brand-squircle" aria-hidden="true">
+          <!-- Phosphor Waveform Icon (256x256, stroke 16) -->
+          <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="48" y1="96" x2="48" y2="160"></line>
+            <line x1="88" y1="64" x2="88" y2="192"></line>
+            <line x1="128" y1="40" x2="128" y2="216"></line>
+            <line x1="168" y1="72" x2="168" y2="184"></line>
+            <line x1="208" y1="104" x2="208" y2="152"></line>
           </svg>
         </span>
-        <span class="brand-text">Transcripter</span>
+        <span class="title-3">Transcripter</span>
       </a>
 
-      <nav class="header-nav" aria-label="Разделы страницы">
-        <a href="#pipeline">Как работает</a>
-        <a href="#capabilities">Возможности</a>
-        <a href="#tariffs">Тарифы</a>
-        <a href="#documents">Документы</a>
+      <nav class="nav-links" aria-label="Разделы сайта">
+        <a href="#benefits" class="nav-item title-4">Преимущества</a>
+        <a href="#workflow" class="nav-item title-4">Как работает</a>
+        <a href="#tariffs" class="nav-item title-4">Тарифы</a>
+        <a href="#faq" class="nav-item title-4">Вопросы</a>
+        <a href="/offer" class="nav-item title-4">Оферта</a>
       </nav>
 
-      <div class="header-actions">
-        <a href="https://app.transcripter.space" class="btn btn-secondary" rel="noopener">Кабинет MiniApp</a>
-        <a href="https://t.me/Transcription_Sammari_bot?start=site_header" class="btn btn-primary" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 2L11 13"></path>
-            <path d="M22 2L15 22l-4-9-9-4 20-7z"></path>
-          </svg>
-          <span>Запустить бота</span>
-        </a>
+      <div class="nav-end">
+        <a href="https://app.transcripter.space" class="btn btn-secondary button-sm" rel="noopener">Кабинет MiniApp</a>
+        <button type="button" id="mobile-menu-toggle" class="menu-toggle" aria-expanded="false" aria-controls="mobile-menu-panel" aria-label="Открыть меню разделов">
+          <span class="menu-bars" aria-hidden="true">
+            <span class="menu-bar menu-bar-top"></span>
+            <span class="menu-bar menu-bar-bottom"></span>
+          </span>
+        </button>
       </div>
-    </div>
-  </header>
+    </header>
+  </div>
 
-  <main>
+  <!-- B7: Full-Height Mobile Menu with Staggered Entrance -->
+  <nav id="mobile-menu-panel" class="mobile-menu-panel" aria-label="Мобильное меню" aria-hidden="true">
+    <div class="mobile-menu-links">
+      <a href="#benefits" class="mobile-nav-link heading-5">Преимущества</a>
+      <a href="#workflow" class="mobile-nav-link heading-5">Как работает</a>
+      <a href="#tariffs" class="mobile-nav-link heading-5">Тарифы и оплата</a>
+      <a href="#faq" class="mobile-nav-link heading-5">Частые вопросы</a>
+      <a href="/offer" class="mobile-nav-link heading-5">Правовые документы</a>
+    </div>
+    <div>
+      <a href="https://t.me/Transcription_Sammari_bot?start=mobile_menu_15" class="btn btn-primary button-md btn-full" rel="noopener">Попробовать 15 минут бесплатно</a>
+    </div>
+  </nav>
+
+  <main id="main-content">
+    <!-- 1. HERO (A2.1 - A2.5 & B5: Single primary CTA above fold, 680px measure, text gradient) -->
     <section class="hero-section">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <div class="hero-kicker">
-            <span class="status-indicator" aria-hidden="true"></span>
-            <span>Telegram-бот @Transcription_Sammari_bot и MiniApp до 1 ГиБ</span>
+      <div class="container hero-layout">
+        <div class="hero-header-stack">
+          <div class="flag-badge flag-badge-accent caption-3">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>Бот @Transcription_Sammari_bot и кабинет MiniApp</span>
           </div>
 
-          <h1 class="hero-title">Расшифровка аудио и видео в готовый протокол с таймкодами</h1>
-          <p class="hero-lead">
-            Загрузите запись созвона, лекции, интервью или голосовое сообщение. Сервис извлекает звук, распознает речь через OpenAI gpt-transcribe и присылает в чат структурированное саммари вместе с полным текстом в формате <code>.txt</code>.
+          <h1 class="heading-1 hero-gradient-heading">
+            Готовый протокол двухчасового созвона<br>
+            за три минуты в Telegram
+          </h1>
+
+          <p class="body-3 hero-submeasure">
+            Отправьте запись встречи, интервью или лекции объемом до 1 ГиБ. Сервис распознает русскую и иностранную речь через облако OpenAI и пришлет в личный чат структурированную выжимку решений вместе с полной стенограммой по таймкодам.
           </p>
 
-          <div class="hero-cta-row">
-            <a href="#tariffs" class="btn btn-primary btn-lg">Выбрать пакет минут</a>
-            <a href="https://t.me/Transcription_Sammari_bot?start=free_trial_15" class="btn btn-secondary btn-lg" rel="noopener">Попробовать 15 минут за 0 ₽</a>
+          <div class="hero-action-cluster">
+            <a href="https://t.me/Transcription_Sammari_bot?start=hero_trial_15" class="btn btn-primary button-md" rel="noopener">
+              <span>Попробовать 15 минут бесплатно</span>
+              <!-- Phosphor ArrowUpRight -->
+              <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="64" y1="192" x2="192" y2="64"></line>
+                <polyline points="88 64 192 64 192 168"></polyline>
+              </svg>
+            </a>
+            <a href="#tariffs" class="text-action-link title-4">
+              <span>Смотреть пакеты минут от 390 ₽</span>
+              <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="64" y1="192" x2="192" y2="64"></line>
+                <polyline points="88 64 192 64 192 168"></polyline>
+              </svg>
+            </a>
           </div>
 
-          <dl class="hero-facts">
-            <div class="hero-fact-item">
-              <dt>До 1 ГиБ</dt>
-              <dd>Загрузка крупных файлов через MiniApp и прямые HTTPS-ссылки</dd>
+          <dl class="hero-proof-strip">
+            <div class="proof-stat">
+              <dt class="title-2 mono-num">1,0 ГиБ</dt>
+              <dd class="caption-4">лимит видео и аудио через MiniApp</dd>
             </div>
-            <div class="hero-fact-item">
-              <dt>Не сгорают</dt>
-              <dd>Купленные минуты хранятся на балансе без срока давности</dd>
+            <div class="proof-stat">
+              <dt class="title-2 mono-num">15,0 мин</dt>
+              <dd class="caption-4">бесплатно на старте без привязки карты</dd>
             </div>
-            <div class="hero-fact-item">
-              <dt>Саммари + TXT</dt>
-              <dd>Ключевые решения, задачи и полный текст по 5-минутным блокам</dd>
+            <div class="proof-stat">
+              <dt class="title-2 mono-num">2,00 ₽</dt>
+              <dd class="caption-4">минимальная цена несгораемой минуты</dd>
             </div>
           </dl>
         </div>
 
-        <aside class="specimen-console" aria-label="Пример готового отчета Transcripter">
-          <div class="console-topbar">
-            <div class="console-file-meta">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" x2="12" y1="19" y2="22"></line>
-              </svg>
-              <span class="console-filename">product_sync_q4.mp4</span>
-            </div>
-            <div class="console-badges">
-              <span>42:18</span>
-              <span>|</span>
-              <span>318 МБ</span>
-              <span>|</span>
-              <span>RU / EN</span>
-            </div>
-          </div>
-
-          <div class="waveform-strip" aria-hidden="true">
-            <span class="wave-bar is-active" style="block-size: 38%"></span>
-            <span class="wave-bar is-active" style="block-size: 72%"></span>
-            <span class="wave-bar is-active" style="block-size: 94%"></span>
-            <span class="wave-bar is-active" style="block-size: 56%"></span>
-            <span class="wave-bar is-active" style="block-size: 84%"></span>
-            <span class="wave-bar is-active" style="block-size: 46%"></span>
-            <span class="wave-bar is-active" style="block-size: 68%"></span>
-            <span class="wave-bar is-active" style="block-size: 92%"></span>
-            <span class="wave-bar is-active" style="block-size: 61%"></span>
-            <span class="wave-bar is-active" style="block-size: 40%"></span>
-            <span class="wave-bar is-active" style="block-size: 77%"></span>
-            <span class="wave-bar is-active" style="block-size: 88%"></span>
-            <span class="wave-bar" style="block-size: 52%"></span>
-            <span class="wave-bar" style="block-size: 70%"></span>
-            <span class="wave-bar" style="block-size: 95%"></span>
-            <span class="wave-bar" style="block-size: 64%"></span>
-            <span class="wave-bar" style="block-size: 44%"></span>
-            <span class="wave-bar" style="block-size: 82%"></span>
-            <span class="wave-bar" style="block-size: 59%"></span>
-            <span class="wave-bar" style="block-size: 36%"></span>
-            <span class="wave-bar" style="block-size: 74%"></span>
-            <span class="wave-bar" style="block-size: 63%"></span>
-            <span class="wave-bar" style="block-size: 48%"></span>
-            <span class="wave-bar" style="block-size: 30%"></span>
-          </div>
-
-          <div class="specimen-tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Формат результата">
-            <button type="button" role="tab" class="specimen-tab" id="tab-summary" aria-selected="true" focusgroupstart>Готовое саммари</button>
-            <button type="button" role="tab" class="specimen-tab" id="tab-transcript" aria-selected="false" tabindex="-1">Полный транскрипт (.txt)</button>
-          </div>
-
-          <div class="specimen-panels">
-            <div role="tabpanel" aria-labelledby="tab-summary" tabindex="0">
-              <div class="panel-surface">
-                <p class="summary-heading">КЛЮЧЕВЫЕ РЕШЕНИЯ ВСТРЕЧИ</p>
-                <ul class="summary-list">
-                  <li>Запуск биллинга пакетов минут через Т-Кассу с выдачей чека 54-ФЗ и начислением по Telegram ID.</li>
-                  <li>Прием тяжелых видеозаписей Zoom и OBS до 1 ГиБ вынесен в веб-интерфейс MiniApp без ограничения Bot API в 20 МБ.</li>
-                  <li>Срок готовности релиза: пятница, 18:00. Ответственные зафиксированы по блокам бэкенда и витрины.</li>
-                </ul>
-                <p class="summary-heading">МЕТРИКИ ОБРАБОТКИ</p>
-                <ul class="summary-list">
-                  <li>Слов в записи: 5 840 (9 фрагментов по 5 минут, обработано за 2 мин 14 сек).</li>
-                </ul>
+        <!-- Hero Visual: Real Product Workspace Specimen (outer 24px - 16px gap = inner 8px radius) -->
+        <aside class="workspace-frame" aria-label="Образец готового отчета Transcripter">
+          <div class="workspace-inner">
+            <div class="workspace-bar">
+              <div class="workspace-file">
+                <!-- Phosphor FileAudio -->
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="152 32 152 88 208 88"></polyline>
+                  <path d="M168,224h32a8,8,0,0,0,8-8V88L152,32H56a8,8,0,0,0-8,8v88"></path>
+                  <polygon points="48 160 48 200 72 200 96 224 96 136 72 160 48 160"></polygon>
+                  <path d="M128,152a32,32,0,0,1,0,56"></path>
+                </svg>
+                <span class="caption-3 mono-num">product_planning_q4.mp4</span>
+              </div>
+              <div class="workspace-meta caption-4 mono-num">
+                <span>42:18</span>
+                <span>318,4 МБ</span>
+                <span>5 843 слова</span>
               </div>
             </div>
 
-            <div role="tabpanel" aria-labelledby="tab-transcript" hidden="until-found">
-              <div class="panel-surface">
-                <div class="transcript-line">
-                  <span class="timecode-tag">[00:00:00]</span>
-                  <p class="transcript-text">Начинаем разбор релиза четвертого квартала. Первая задача: убрать ручную пересылку файлов и дать клиентам загрузку гигабайтных записей прямо из окна Telegram.</p>
+            <div class="acoustic-bars" aria-hidden="true">
+              <span class="acoustic-bar is-played" style="block-size: 36%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 68%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 92%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 54%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 84%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 46%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 74%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 96%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 62%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 42%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 78%"></span>
+              <span class="acoustic-bar is-played" style="block-size: 88%"></span>
+              <span class="acoustic-bar" style="block-size: 50%"></span>
+              <span class="acoustic-bar" style="block-size: 72%"></span>
+              <span class="acoustic-bar" style="block-size: 94%"></span>
+              <span class="acoustic-bar" style="block-size: 64%"></span>
+              <span class="acoustic-bar" style="block-size: 44%"></span>
+              <span class="acoustic-bar" style="block-size: 82%"></span>
+              <span class="acoustic-bar" style="block-size: 58%"></span>
+              <span class="acoustic-bar" style="block-size: 38%"></span>
+              <span class="acoustic-bar" style="block-size: 76%"></span>
+              <span class="acoustic-bar" style="block-size: 60%"></span>
+              <span class="acoustic-bar" style="block-size: 48%"></span>
+              <span class="acoustic-bar" style="block-size: 32%"></span>
+            </div>
+
+            <div class="specimen-tablist" focusgroup="tablist nomemory" role="tablist" aria-label="Формат готового отчета">
+              <button type="button" role="tab" class="specimen-tab title-4" id="tab-summary" aria-selected="true" focusgroupstart>Выжимка решений</button>
+              <button type="button" role="tab" class="specimen-tab title-4" id="tab-transcript" aria-selected="false" tabindex="-1">Стенограмма с таймкодами (.txt)</button>
+            </div>
+
+            <div class="specimen-panels">
+              <div role="tabpanel" aria-labelledby="tab-summary" tabindex="0">
+                <div class="specimen-panel-body">
+                  <div class="protocol-group">
+                    <p class="caption-3 section-kicker">Итоги и договоренности встречи</p>
+                    <ul class="protocol-list body-6">
+                      <li><strong>Прием тяжелых видеозаписей:</strong> выгрузка файлов Zoom и OBS до 1 ГиБ переведена в интерфейс Telegram MiniApp без ограничения Bot API в 20 МБ.</li>
+                      <li><strong>Биллинг пакетов минут:</strong> подключение эквайринга Т Банка с выдачей электронного чека и автоматическим зачислением минут по Telegram ID клиента.</li>
+                      <li><strong>Контрольная точка релиза:</strong> четверг, 18:30 по Москве. Ответственные назначены по модулям бэкенда, витрины и документации.</li>
+                    </ul>
+                  </div>
+                  <p class="caption-4 mono-num" style="color: var(--text-muted)">Обработано 9 фрагментов за 2 мин 14 сек | Язык: ru, en</p>
                 </div>
-                <div class="transcript-line">
-                  <span class="timecode-tag">[00:05:00]</span>
-                  <p class="transcript-text">По тарификации переходим на пакеты минут без сгорания: пользователь видит точный остаток до и после расшифровки каждого файла в своем кабинете.</p>
-                </div>
-                <div class="transcript-line">
-                  <span class="timecode-tag">[00:10:00]</span>
-                  <p class="transcript-text">После завершения последнего чанка бот присылает единый текстовый файл с шапкой, выжимкой договоренностей и полной стенограммой.</p>
+              </div>
+
+              <div role="tabpanel" aria-labelledby="tab-transcript" hidden="until-found">
+                <div class="specimen-panel-body">
+                  <div class="tc-row">
+                    <span class="caption-3 mono-num tc-stamp">[00:00:00]</span>
+                    <p class="body-6">Открываем планерку четвертого квартала. Главная задача недели: дать пользователям загрузку больших видеофайлов прямо внутри окна Telegram без сторонних облачных хранилищ.</p>
+                  </div>
+                  <div class="tc-row">
+                    <span class="caption-3 mono-num tc-stamp">[00:05:00]</span>
+                    <p class="body-6">По модели оплаты фиксируем несгораемые пакеты минут: остаток виден в кабинете до запуска задачи, а длительность проверяется локально до обращения к платному API.</p>
+                  </div>
+                  <div class="tc-row">
+                    <span class="caption-3 mono-num tc-stamp">[00:10:00]</span>
+                    <p class="body-6">После склейки всех фрагментов бот отправляет единый текстовый документ с шапкой метаданных, краткой сводкой и полной расшифровкой речи.</p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -170,329 +275,497 @@
       </div>
     </section>
 
-    <section id="pipeline" class="page-section">
+    <!-- 2. PROBLEM TO SOLUTION (A2.6) -->
+    <section class="section-block reveal-section">
       <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Три шага от записи до чистого документа</h2>
-          <p class="section-desc">Никаких сложных видеоредакторов и ручной конвертации форматов: весь цикл работает внутри Telegram и браузерного MiniApp.</p>
+        <div class="section-intro">
+          <p class="caption-3 section-kicker">Контекст задачи</p>
+          <h2 class="heading-2">Сократите разбор часовой записи с 90 минут до 3 минут чтения</h2>
+          <p class="body-3 section-sub">Переслушивать длинные созвоны на ускорении и выписывать тезисы вручную дорого. Автоматический конвейер превращает сырую дорожку в рабочий документ, пока вы занимаетесь следующей задачей.</p>
         </div>
 
-        <ol class="pipeline-steps">
-          <li class="pipeline-step">
-            <span class="step-index">1</span>
-            <h3>Передайте запись удобным способом</h3>
-            <p>Перешлите голосовое сообщение или файл до 20 МБ прямо в чат бота, отправьте прямую HTTPS-ссылку либо загрузите тяжелое аудио и видео до 1 ГиБ через кнопку MiniApp.</p>
+        <div class="contrast-grid">
+          <article class="contrast-pane">
+            <h3 class="title-1">Ручной разбор записи</h3>
+            <ul class="contrast-list body-6">
+              <li>
+                <!-- Phosphor Minus -->
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"></line></svg>
+                <span>Полтара часа повторного прослушивания ради трех конкретных цифр и сроков</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"></line></svg>
+                <span>Обычные боты в Telegram отклоняют видеозаписи Zoom тяжелее 20 МБ</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="40" y1="128" x2="216" y2="128"></line></svg>
+                <span>Ежемесячные подписки списывают деньги с карты даже в месяцы без созвонов</span>
+              </li>
+            </ul>
+          </article>
+
+          <article class="contrast-pane contrast-pane-solution">
+            <h3 class="title-1">Конвейер Transcripter</h3>
+            <ul class="contrast-list body-6">
+              <li>
+                <!-- Phosphor Check -->
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                <span><strong>Готовая структура за минуты:</strong> тезисы, договоренности и полный текст приходят одним сообщением и файлом <code>.txt</code></span>
+              </li>
+              <li>
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                <span><strong>Прием файлов до 1 ГиБ:</strong> прямая потоковая загрузка из окна MiniApp и обработка открытых ссылок HTTPS</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                <span><strong>Оплата только за реальные минуты:</strong> купленный пакет хранится на вашем балансе без срока давности</span>
+              </li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. BENEFITS (A2.7: Asymmetric 2-Row Zig-Zag Bento, NO 3 equal card columns) -->
+    <section id="benefits" class="section-block reveal-section">
+      <div class="container">
+        <div class="section-intro">
+          <p class="caption-3 section-kicker">Инженерная архитектура</p>
+          <h2 class="heading-2">Четыре причины доверить рабочие записи Transcripter</h2>
+          <p class="body-3 section-sub">Каждый узел системы рассчитан на длинные многочасовые файлы, смешанную терминологию и строгую приватность исходников.</p>
+        </div>
+
+        <div class="benefits-bento">
+          <div class="bento-row bento-row-a">
+            <article class="benefit-tile benefit-tile-featured">
+              <div class="tile-icon" aria-hidden="true">
+                <!-- Phosphor ClockCountdown -->
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M224,136c-4.07,49.28-45.67,88-96,88a96,96,0,0,1-96-96c0-50.33,38.72-91.93,88-96"></path>
+                  <polyline points="128 72 128 128 184 128"></polyline>
+                  <circle cx="196" cy="60" r="12"></circle>
+                </svg>
+              </div>
+              <div class="tile-copy">
+                <h3 class="heading-5">Двухчасовые видеофайлы без ручной нарезки и конвертации</h3>
+                <p class="body-3"><strong>Экономия подготовки перед отправкой:</strong> сервер сам извлекает звуковую дорожку через ffmpeg, делит длинную запись на блоки по 5 минут и каждые 20 секунд обновляет расчетное время готовности прямо в чате.</p>
+              </div>
+              <div class="tile-spec caption-4 mono-num">Форматы: mp4, mov, mkv, webm, avi, mp3, m4a, ogg, opus, wav, flac</div>
+            </article>
+
+            <article class="benefit-tile">
+              <div class="tile-icon" aria-hidden="true">
+                <!-- Phosphor GlobeHemisphereWest -->
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="128" cy="128" r="96"></circle>
+                  <path d="M75.88,123.26,89.2,100a8,8,0,0,1,6.94-4h16.71a8,8,0,0,0,6.35-3.13l12.85-16.75a8,8,0,0,0,1.42-6.77L129.6,54"></path>
+                  <path d="M67.78,56.33,56,81.08A8,8,0,0,0,55.88,88l11.5,25.66a8,8,0,0,0,5.5,4.59l21.43,5.07a8,8,0,0,1,5.88,5.82l3.8,15.17a8,8,0,0,0,7.76,6.06h19.8a8,8,0,0,1,7.39,4.92l12.46,29.9"></path>
+                </svg>
+              </div>
+              <div class="tile-copy">
+                <h3 class="heading-5">Точное распознавание терминов и англицизмов</h3>
+                <p class="body-3"><strong>Чистый текст на смешанных созвонах:</strong> модель OpenAI gpt transcribe корректно разбирает русскую и иностранную речь, а команда <code>/lang</code> позволяет жестко задать язык.</p>
+              </div>
+              <div class="tile-spec caption-4 mono-num">Автоопределение языка или ручной код ISO</div>
+            </article>
+          </div>
+
+          <div class="bento-row bento-row-b">
+            <article class="benefit-tile">
+              <div class="tile-icon" aria-hidden="true">
+                <!-- Phosphor LockKey -->
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="128" cy="140" r="20"></circle>
+                  <line x1="128" y1="160" x2="128" y2="184"></line>
+                  <rect x="40" y="88" width="176" height="128" rx="8"></rect>
+                  <path d="M88,88V56a40,40,0,0,1,80,0V88"></path>
+                </svg>
+              </div>
+              <div class="tile-copy">
+                <h3 class="heading-5">Автоудаление рабочих аудиофайлов сразу после отчета</h3>
+                <p class="body-3"><strong>Конфиденциальность исходных записей:</strong> вход в кабинет проверяется криптографической подписью Telegram <code>initData</code>, а временные WAV фрагменты стираются с диска по завершении задачи.</p>
+              </div>
+              <div class="tile-spec caption-4 mono-num">Изолированный каталог 0700 и одноразовые сессии</div>
+            </article>
+
+            <article class="benefit-tile benefit-tile-featured">
+              <div class="tile-icon" aria-hidden="true">
+                <!-- Phosphor Receipt -->
+                <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="80" y1="104" x2="176" y2="104"></line>
+                  <line x1="80" y1="136" x2="176" y2="136"></line>
+                  <polyline points="32 208 32 56 40 48 216 48 224 56 224 208 192 192 160 208 128 192 96 208 64 192 32 208"></polyline>
+                </svg>
+              </div>
+              <div class="tile-copy">
+                <h3 class="heading-5">Прозрачный кабинет баланса и защита от лишнего списания</h3>
+                <p class="body-3"><strong>Контроль каждой минуты:</strong> длительность файла измеряется до отправки в платный API, а в кабинете <code>app.transcripter.space</code> хранятся все обработанные задачи и история пополнений через Т Банк.</p>
+              </div>
+              <div class="tile-spec caption-4 mono-num">Электронный кассовый чек по закону 54 ФЗ на почту</div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. MANDATORY TAGLINE REVEAL SECTION (B11: min 2 lines, word-by-word scroll activation) -->
+    <section class="tagline-reveal-section" aria-label="Ключевой принцип сервиса">
+      <div class="container">
+        <p id="tagline-reveal-text" class="heading-2 tagline-reveal-copy">
+          <span class="reveal-word">Вы</span>
+          <span class="reveal-word">обсуждаете</span>
+          <span class="reveal-word">решения</span>
+          <span class="reveal-word">на</span>
+          <span class="reveal-word">встрече,</span>
+          <span class="reveal-word">а</span>
+          <span class="reveal-word">Transcripter</span>
+          <span class="reveal-word">возвращает</span>
+          <span class="reveal-word">чистый</span>
+          <span class="reveal-word">протокол</span>
+          <span class="reveal-word">и</span>
+          <span class="reveal-word">дословную</span>
+          <span class="reveal-word">стенограмму</span>
+          <span class="reveal-word">в</span>
+          <span class="reveal-word">ваш</span>
+          <span class="reveal-word">личный</span>
+          <span class="reveal-word">чат</span>
+          <span class="reveal-word">за</span>
+          <span class="reveal-word">считанные</span>
+          <span class="reveal-word">минуты.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- 5. HOW IT WORKS (A2.8: 3 Steps) -->
+    <section id="workflow" class="section-block reveal-section">
+      <div class="container steps-layout">
+        <div class="section-intro" style="margin-block-end: var(--spacing-0)">
+          <p class="caption-3 section-kicker">Порядок работы</p>
+          <h2 class="heading-2">Три шага от сырой записи до текстового документа</h2>
+          <p class="body-3 section-sub">Весь маршрут занимает меньше минуты вашего участия и работает на телефоне и компьютере внутри Telegram.</p>
+        </div>
+
+        <ol class="steps-stack">
+          <li class="step-row">
+            <span class="step-num title-2 mono-num">01</span>
+            <div class="step-body">
+              <h3 class="title-1">Отправьте запись удобным способом</h3>
+              <p class="body-3">Перешлите голосовое сообщение или файл до 20 МБ прямо в диалог с ботом, отправьте открытую ссылку HTTPS либо загрузите крупный файл до 1 ГиБ через кнопку MiniApp.</p>
+            </div>
           </li>
-          <li class="pipeline-step">
-            <span class="step-index">2</span>
-            <h3>Потоковое распознавание и выжимка</h3>
-            <p>Сервер извлекает звуковую дорожку через ffmpeg, делит длинную запись на 5-минутные WAV-блоки для точного распознавания в OpenAI gpt-transcribe и обновляет прогресс каждые 20 секунд.</p>
+          <li class="step-row">
+            <span class="step-num title-2 mono-num">02</span>
+            <div class="step-body">
+              <h3 class="title-1">Дождитесь автоматической расшифровки и сводки</h3>
+              <p class="body-3">Сервер проверит остаток минут, нарежет аудиопоток на фрагменты по 5 минут, распознает речь в облаке OpenAI и соберет структурированное резюме встречи.</p>
+            </div>
           </li>
-          <li class="pipeline-step">
-            <span class="step-index">3</span>
-            <h3>Готовый отчет в личном чате</h3>
-            <p>Бот присылает структурированное саммари сообщением и прикладывает полный файл <code>.txt</code> со статистикой слов, языком записи, тезисами и таймкодами по фрагментам.</p>
+          <li class="step-row">
+            <span class="step-num title-2 mono-num">03</span>
+            <div class="step-body">
+              <h3 class="title-1">Заберите выжимку в чате и полный файл .txt</h3>
+              <p class="body-3">Бот пришлет главные тезисы ответным сообщением и прикрепит файл <code>.txt</code> с точным числом слов, определенным языком, сводкой и полной стенограммой по таймкодам.</p>
+            </div>
           </li>
         </ol>
       </div>
     </section>
 
-    <section id="capabilities" class="page-section">
-      <div class="container capabilities-split">
-        <div class="section-header">
-          <h2 class="section-title">Инженерная точность для длинных записей</h2>
-          <p class="section-desc">Сервис спроектирован для реальных рабочих файлов: двухчасовых Zoom-конференций, диктофонных интервью с телефона, скринкастов и зарубежных лекций.</p>
-        </div>
-
-        <div class="capabilities-matrix">
-          <article class="cap-item">
-            <div class="cap-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-              </svg>
-            </div>
-            <h3>Все популярные аудио- и видеоформаты</h3>
-            <p>Поддерживаются <code>mp3</code>, <code>m4a</code>, <code>ogg</code>, <code>opus</code>, <code>wav</code>, <code>flac</code>, <code>aac</code>, а также видео <code>mp4</code>, <code>mov</code>, <code>mkv</code>, <code>webm</code> и <code>avi</code>.</p>
-          </article>
-
-          <article class="cap-item">
-            <div class="cap-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="10"></circle>
-                <line x1="2" x2="22" y1="12" y2="12"></line>
-                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
-              </svg>
-            </div>
-            <h3>Русский, английский и смешанная речь</h3>
-            <p>Автоматическое определение языка на каждом участке записи или принудительная фиксация языка командой <code>/lang ru</code>, <code>/lang en</code> и других кодов ISO.</p>
-          </article>
-
-          <article class="cap-item">
-            <div class="cap-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect>
-                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-              </svg>
-            </div>
-            <h3>Приватная обработка и автоочистка</h3>
-            <p>Авторизация в MiniApp защищена подписью Telegram <code>initData</code>, а временные аудиофайлы удаляются с диска сразу после отправки текстового отчета.</p>
-          </article>
-
-          <article class="cap-item">
-            <div class="cap-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <rect width="20" height="14" x="2" y="5" rx="2"></rect>
-                <line x1="2" x2="22" y1="10" y2="10"></line>
-              </svg>
-            </div>
-            <h3>Прозрачный учет минут в MiniApp</h3>
-            <p>В личном кабинете <code>app.transcripter.space</code> всегда виден точный остаток минут, история обработанных файлов и квитанции оплат через Т-Банк.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="tariffs" class="page-section">
+    <!-- 6. TARIFFS & T-BANK PAYMENT (Aligned Subgrid columns, recommended tier emphasized by color/border, not extra height) -->
+    <section id="tariffs" class="section-block reveal-section">
       <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Тарифы: несгораемые пакеты минут</h2>
-          <p class="section-desc">Никаких скрытых автосписаний. Вы покупаете нужный объем минут через Т-Банк (СБП, T-Pay, карты РФ), и минуты привязываются к вашему аккаунту Telegram в MiniApp.</p>
+        <div class="section-intro">
+          <p class="caption-3 section-kicker">Тарифные пакеты</p>
+          <h2 class="heading-2">Несгораемые пакеты минут с оплатой через Т Банк</h2>
+          <p class="body-3 section-sub">Разовая покупка нужного объема минут без скрытых автосписаний. Оплата привязывается к вашему аккаунту Telegram через MiniApp для мгновенного зачисления баланса.</p>
         </div>
 
-        <div class="free-starter-banner">
-          <div class="free-starter-copy">
-            <h3>Тестовый пакет: 15 минут за 0 ₽</h3>
-            <p>Начисляется автоматически при первом запуске бота @Transcription_Sammari_bot. Проверьте качество распознавания и саммари на своих записях до покупки тарифа.</p>
+        <div class="trial-strip">
+          <div class="trial-strip-copy">
+            <h3 class="title-1">Стартовый пакет Тест: 15 минут за 0 ₽</h3>
+            <p class="body-6">Начисляется автоматически каждому новому пользователю при первом запуске @Transcription_Sammari_bot. Проверьте точность на своих записях до покупки платного тарифа.</p>
           </div>
-          <a href="https://t.me/Transcription_Sammari_bot?start=free_15" class="btn btn-secondary" rel="noopener">Получить 15 минут в боте</a>
+          <a href="https://t.me/Transcription_Sammari_bot?start=pricing_free_15" class="btn btn-secondary button-sm" rel="noopener">Активировать 15 минут в боте</a>
         </div>
 
-        <div class="tariffs-grid">
-          <article class="tariff-card">
-            <div class="tariff-top">
-              <h3 class="tariff-name">Старт</h3>
-              <span class="tariff-badge">Разовый пакет</span>
+        <div class="pricing-grid">
+          <!-- Tier 1: Start -->
+          <article class="pricing-card">
+            <div class="pricing-head">
+              <h3 class="heading-5">Старт</h3>
+              <span class="flag-badge caption-4 mono-num">3,25 ₽ / мин</span>
             </div>
-            <div class="tariff-price-box">
-              <div class="tariff-price-row">
-                <span class="tariff-price">390 ₽</span>
-                <span class="tariff-minutes">/ 120 минут</span>
+            <div class="pricing-figure-block">
+              <div class="pricing-amount-row">
+                <span class="heading-3 mono-num">390 ₽</span>
+                <span class="title-3 mono-num" style="color: var(--accent)">120 минут</span>
               </div>
-              <p class="tariff-unit-meta">2 часа аудио или видео (3,25 ₽ за минуту)</p>
+              <p class="caption-4 pricing-unit">2 часа аудио или видео без сгорания</p>
             </div>
-            <div class="tariff-body">
-              <p>Для разовых интервью, лекций, голосовых заметок и рабочих созвонов.</p>
-              <ul class="tariff-features">
+            <div class="pricing-details">
+              <p class="body-6">Для разовых интервью, учебных лекций, голосовых заметок и коротких планерок.</p>
+              <ul class="pricing-list body-6">
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>120 несгораемых минут без срока действия</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>120 несгораемых минут на балансе</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Загрузка файлов до 1 ГиБ через Telegram MiniApp</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Загрузка файлов до 1 ГиБ через MiniApp</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Распознавание речи OpenAI gpt-transcribe</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Распознавание речи OpenAI gpt transcribe</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Готовый .txt-отчет: саммари + таймкоды по 5 минут</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Текстовый отчет (.txt) с выжимкой и таймкодами</span>
                 </li>
               </ul>
             </div>
-            <div class="tariff-cta">
-              <button type="button" class="btn btn-secondary btn-block btn-lg" data-select-plan="start_120">Оплатить 390 ₽ (Т-Банк)</button>
+            <div>
+              <button type="button" class="btn btn-secondary button-md btn-full" data-select-plan="start_120">Купить 120 минут за 390 ₽</button>
             </div>
           </article>
 
-          <article class="tariff-card is-featured">
-            <div class="tariff-top">
-              <h3 class="tariff-name">Профи</h3>
-              <span class="tariff-badge">Основной выбор</span>
+          <!-- Tier 2: Pro (Recommended - highlighted by warm dark surface & amber border, identical height) -->
+          <article class="pricing-card pricing-card-recommended">
+            <div class="pricing-head">
+              <h3 class="heading-5">Профи</h3>
+              <span class="flag-badge flag-badge-accent caption-3">Основной выбор</span>
             </div>
-            <div class="tariff-price-box">
-              <div class="tariff-price-row">
-                <span class="tariff-price">1 490 ₽</span>
-                <span class="tariff-minutes">/ 600 минут</span>
+            <div class="pricing-figure-block">
+              <div class="pricing-amount-row">
+                <span class="heading-3 mono-num">1 490 ₽</span>
+                <span class="title-3 mono-num" style="color: var(--accent)">600 минут</span>
               </div>
-              <p class="tariff-unit-meta">10 часов аудио или видео (2,48 ₽ за минуту)</p>
+              <p class="caption-4 pricing-unit">10 часов записи (2,48 ₽ за минуту, выгода 24%)</p>
             </div>
-            <div class="tariff-body">
-              <p>Оптимальный запас минут для регулярных планерок, исследований, подкастов и созвонов.</p>
-              <ul class="tariff-features">
+            <div class="pricing-details">
+              <p class="body-6">Оптимальный запас для еженедельных рабочих созвонов, исследований и подкастов.</p>
+              <ul class="pricing-list body-6">
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>600 несгораемых минут (выгода 24% к пакету Старт)</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>600 несгораемых минут без срока действия</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Загрузка видео и аудио до 1 ГиБ + прямые HTTPS-ссылки</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Видео и аудио до 1 ГиБ плюс прямые ссылки HTTPS</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
                   <span>Автоопределение языка или фиксация командой /lang</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Структурная выжимка решений и полный транскрипт в чате</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Структурный протокол решений и стенограмма в чате</span>
                 </li>
               </ul>
             </div>
-            <div class="tariff-cta">
-              <button type="button" class="btn btn-primary btn-block btn-lg" data-select-plan="pro_600">Оплатить 1 490 ₽ (Т-Банк)</button>
+            <div>
+              <button type="button" class="btn btn-accent button-md btn-full" data-select-plan="pro_600">Купить 600 минут за 1 490 ₽</button>
             </div>
           </article>
 
-          <article class="tariff-card">
-            <div class="tariff-top">
-              <h3 class="tariff-name">Бизнес</h3>
-              <span class="tariff-badge">2,00 ₽ / мин</span>
+          <!-- Tier 3: Business -->
+          <article class="pricing-card">
+            <div class="pricing-head">
+              <h3 class="heading-5">Бизнес</h3>
+              <span class="flag-badge caption-4 mono-num">2,00 ₽ / мин</span>
             </div>
-            <div class="tariff-price-box">
-              <div class="tariff-price-row">
-                <span class="tariff-price">3 990 ₽</span>
-                <span class="tariff-minutes">/ 2 000 минут</span>
+            <div class="pricing-figure-block">
+              <div class="pricing-amount-row">
+                <span class="heading-3 mono-num">3 990 ₽</span>
+                <span class="title-3 mono-num" style="color: var(--accent)">2 000 минут</span>
               </div>
-              <p class="tariff-unit-meta">33 часа 20 минут записи (минимальная цена минуты)</p>
+              <p class="caption-4 pricing-unit">33 часа 20 минут записи (выгода 38%)</p>
             </div>
-            <div class="tariff-body">
-              <p>Для редакций, продуктовых команд, аналитиков и интенсивного потока записей.</p>
-              <ul class="tariff-features">
+            <div class="pricing-details">
+              <p class="body-6">Для редакций, продуктовых команд, юристов и регулярного потока длинных записей.</p>
+              <ul class="pricing-list body-6">
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>2 000 несгораемых минут (выгода 38% к пакету Старт)</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>2 000 несгораемых минут по минимальной цене</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Обработка многочасовых файлов чанками без потери тайминга</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Потоковая обработка многочасовых конференций</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>История всех расшифровок и операций в кабинете MiniApp</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Журнал всех расшифровок и квитанций в MiniApp</span>
                 </li>
                 <li>
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
-                  <span>Онлайн-чек 54-ФЗ от АО «ТБанк» на электронную почту</span>
+                  <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="40 144 96 200 224 72"></polyline></svg>
+                  <span>Электронный чек от АО «ТБанк» на вашу почту</span>
                 </li>
               </ul>
             </div>
-            <div class="tariff-cta">
-              <button type="button" class="btn btn-secondary btn-block btn-lg" data-select-plan="biz_2000">Оплатить 3 990 ₽ (Т-Банк)</button>
+            <div>
+              <button type="button" class="btn btn-secondary button-md btn-full" data-select-plan="biz_2000">Купить 2 000 минут за 3 990 ₽</button>
             </div>
           </article>
         </div>
 
-        <div class="payment-trust-bar">
-          <p>
-            <strong>Оплата и мгновенное зачисление минут:</strong> расчеты проводятся через защищенный платежный шлюз Т-Касса (АО «ТБанк») по СБП, T-Pay и банковским картам МИР, Visa, Mastercard. Для точной привязки минут к вашему профилю вы можете оплатить тариф напрямую внутри <a href="https://t.me/Transcription_Sammari_bot?start=pay_pro_600" rel="noopener">Telegram MiniApp (@Transcription_Sammari_bot)</a> либо указать свой Telegram ID / @username в окне оплаты на сайте.
+        <div class="acquiring-note body-6">
+          <p class="body-6">
+            <strong>Порядок оплаты и зачисления минут:</strong> платежи принимаются через защищенный шлюз Т Касса (АО «ТБанк») по СБП, T Pay и банковским картам МИР, Visa, Mastercard. Для точной привязки пакета к вашей учетной записи вы можете оформить оплату напрямую внутри <a href="https://t.me/Transcription_Sammari_bot?start=pay_pro_600" rel="noopener">Telegram MiniApp (@Transcription_Sammari_bot)</a> либо указать свой Telegram ID в окне оплаты на сайте.
           </p>
-          <p>
-            Оформляя заказ и оплачивая тариф, вы принимаете условия <a href="/offer">Договора публичной оферты</a> и <a href="/terms">Пользовательского соглашения</a>, подтверждаете ознакомление с <a href="/privacy">Политикой конфиденциальности</a> и даете <a href="/consent">Согласие на обработку персональных данных</a>.
+          <p class="body-6">
+            Оформляя заказ и оплачивая выбранный тариф, вы принимаете условия <a href="/offer">Договора публичной оферты</a> и <a href="/terms">Пользовательского соглашения</a>, подтверждаете ознакомление с <a href="/privacy">Политикой конфиденциальности</a> и предоставляете <a href="/consent">Согласие на обработку персональных данных</a>.
           </p>
         </div>
       </div>
     </section>
 
-    <section id="documents" class="page-section">
+    <!-- 7. FAQ (A2.10: Side-by-Side Searchable Directory of 8 Questions, NO Accordion Chevron Stack) -->
+    <section id="faq" class="section-block reveal-section">
       <div class="container">
-        <div class="section-header">
-          <h2 class="section-title">Правовые документы и сведения об операторе</h2>
-          <p class="section-desc">Полные редакции лицензионной оферты, правил использования и политики обработки персональных данных ИП Бондарев-Ретинский Даниил Олегович.</p>
+        <div class="faq-header-row">
+          <div class="section-intro" style="margin-block-end: var(--spacing-0)">
+            <p class="caption-3 section-kicker">Ответы на вопросы</p>
+            <h2 class="heading-2">Все детали о лимитах, оплате и приватности</h2>
+          </div>
+
+          <div class="faq-search-box">
+            <label for="faq-search-input" class="caption-4" style="color: var(--text-muted)">Быстрый фильтр по вопросам</label>
+            <input type="search" id="faq-search-input" class="text-input" placeholder="Например: чек, 1 ГиБ, форматы">
+          </div>
         </div>
 
-        <div class="legal-overview-grid">
-          <a href="/offer" class="legal-card-link">
-            <span>
-              <span class="legal-card-title">Договор публичной оферты</span>
-              <span class="legal-card-sub">Лицензионный договор на право использования ПО «Transcripter», тарифы и порядок возврата</span>
-            </span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
-          </a>
+        <div class="faq-grid" id="faq-list">
+          <article class="faq-entry">
+            <h3 class="title-2">Какой максимальный размер файла можно отправить на расшифровку?</h3>
+            <p class="body-6">Напрямую в чат бота принимаются записи до 20 МБ (стандартное ограничение Telegram Bot API). Для крупных аудио и видео объемом до 1 ГиБ откройте встроенную кнопку MiniApp (<code>app.transcripter.space</code>) или отправьте боту прямую открытую ссылку HTTPS.</p>
+          </article>
 
-          <a href="/terms" class="legal-card-link">
-            <span>
-              <span class="legal-card-title">Пользовательское соглашение</span>
-              <span class="legal-card-sub">Правила допустимого использования сервиса, требования к записям и права на контент</span>
-            </span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
-          </a>
+          <article class="faq-entry">
+            <h3 class="title-2">Сгорают ли купленные минуты в конце месяца?</h3>
+            <p class="body-6">Нет. Все тарифы работают как несгораемые пакеты минут без абонентской платы и без скрытых рекуррентных списаний. Вы тратите минуты в своем темпе только по фактической длительности обработанных файлов.</p>
+          </article>
 
-          <a href="/privacy" class="legal-card-link">
-            <span>
-              <span class="legal-card-title">Политика конфиденциальности</span>
-              <span class="legal-card-sub">Порядок обработки и защиты данных пользователей в соответствии с ФЗ № 152-ФЗ</span>
-            </span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
-          </a>
+          <article class="faq-entry">
+            <h3 class="title-2">Как система понимает, кому начислить минуты после оплаты в Т Банке?</h3>
+            <p class="body-6">При оплате внутри Telegram MiniApp ваш числовой <code>Telegram ID</code> подтверждается автоматически по криптографической подписи мессенджера. При оплате с сайта вы указываете свой <code>Telegram ID</code> или имя профиля, и минуты зачисляются сразу после получения статуса <code>CONFIRMED</code> от Т Банка.</p>
+          </article>
 
-          <a href="/consent" class="legal-card-link">
-            <span>
-              <span class="legal-card-title">Согласие на обработку персональных данных</span>
-              <span class="legal-card-sub">Перечень данных, цели обработки в рамках расчета Т-Кассы и порядок отзыва согласия</span>
-            </span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg>
+          <article class="faq-entry">
+            <h3 class="title-2">Что произойдет, если запись окажется длиннее моего остатка минут?</h3>
+            <p class="body-6">Перед обращением к платному распознаванию сервер локально проверяет точную длительность загруженного файла. Если минут на балансе не хватает, задача останавливается без списаний, а бот присылает кнопку пополнения тарифа в MiniApp.</p>
+          </article>
+
+          <article class="faq-entry">
+            <h3 class="title-2">Какие форматы аудио и видео поддерживает сервис?</h3>
+            <p class="body-6">Поддерживаются голосовые сообщения и видеокружки Telegram, аудиофайлы <code>mp3</code>, <code>m4a</code>, <code>ogg</code>, <code>opus</code>, <code>wav</code>, <code>flac</code>, <code>aac</code>, а также видеозаписи <code>mp4</code>, <code>mov</code>, <code>mkv</code>, <code>webm</code> и <code>avi</code>.</p>
+          </article>
+
+          <article class="faq-entry">
+            <h3 class="title-2">Распознает ли сервис английскую и смешанную речь?</h3>
+            <p class="body-6">Да. По умолчанию модель OpenAI gpt transcribe автоматически определяет язык на каждом фрагменте записи. Если требуется жестко зафиксировать один язык для всей дорожки, отправьте в чат команду <code>/lang ru</code> или <code>/lang en</code>.</p>
+          </article>
+
+          <article class="faq-entry">
+            <h3 class="title-2">Где хранятся мои записи и удаляются ли исходные файлы?</h3>
+            <p class="body-6">Рабочие звуковые файлы создаются во временном изолированном каталоге с правами доступа <code>0700</code> исключительно на время декодирования и автоматически удаляются с диска сразу после отправки текстового отчета в ваш личный чат.</p>
+          </article>
+
+          <article class="faq-entry">
+            <h3 class="title-2">Приходит ли кассовый чек и каковы условия возврата?</h3>
+            <p class="body-6">Сразу после оплаты через шлюз АО «ТБанк» на указанную вами электронную почту направляется фискальный чек в соответствии с законом 54 ФЗ. Порядок возврата средств при технических сбоях свыше 72 часов закреплен в разделе 5 <a href="/offer">Публичной оферты</a>.</p>
+          </article>
+        </div>
+
+        <!-- B9: Composed Empty State -->
+        <div id="faq-empty-state" class="faq-empty-state" hidden>
+          <h3 class="title-1">По этому запросу совпадений не найдено</h3>
+          <p class="body-6" style="color: var(--text-secondary)">Сбросьте фильтр, чтобы увидеть все восемь ответов, или напишите в службу поддержки на <a href="mailto:neurozeon@gmail.com">neurozeon@gmail.com</a>.</p>
+          <button type="button" id="faq-reset-btn" class="btn btn-secondary button-sm">Показать все вопросы</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. RISK REVERSAL & FINAL CTA (A2.11 & A2.12: Identical CTA to top Hero) -->
+    <section class="section-block reveal-section">
+      <div class="container">
+        <div class="final-cta-card">
+          <div class="flag-badge caption-3">Без привязки карты и без автосписаний</div>
+          <h2 class="heading-2" style="max-inline-size: var(--hero-measure)">Проверьте качество расшифровки на своей записи прямо сейчас</h2>
+          <p class="body-3 hero-submeasure">
+            Откройте бота в Telegram и получите стартовые 15,0 минут бесплатно. Загрузите голосовое сообщение или видео созвона до 1 ГиБ и оцените точность готового протокола за пару минут.
+          </p>
+          <a href="https://t.me/Transcription_Sammari_bot?start=final_cta_15" class="btn btn-primary button-md" rel="noopener">
+            <span>Попробовать 15 минут бесплатно</span>
+            <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="64" y1="192" x2="192" y2="64"></line>
+              <polyline points="88 64 192 64 192 168"></polyline>
+            </svg>
           </a>
         </div>
       </div>
     </section>
   </main>
 
+  <!-- 9. MINIMAL TWO-ZONE LEGAL FOOTER (B10 & Redesign Audit) -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand-col">
-        <span class="footer-title">Transcripter (@Transcription_Sammari_bot)</span>
-        <p class="footer-req">
-          ИП Бондарев-Ретинский Даниил Олегович | ИНН 740502755240 | ОГРНИП 324745600000338 | Банк: АО «ТБанк» | Поддержка: <a href="mailto:neurozeon@gmail.com">neurozeon@gmail.com</a>
+    <div class="container footer-grid">
+      <div class="footer-meta">
+        <span class="title-3" style="color: var(--text-primary)">Transcripter (@Transcription_Sammari_bot)</span>
+        <p class="caption-2">
+          ИП Бондарев-Ретинский Даниил Олегович | ИНН 740502755240 | ОГРНИП 324745600000338
+        </p>
+        <p class="caption-4">
+          Расчетный счет в АО «ТБанк» | Электронная почта для обращений: <a href="mailto:neurozeon@gmail.com">neurozeon@gmail.com</a>
         </p>
       </div>
-      <nav class="footer-legal-links" aria-label="Правовые документы">
-        <a href="/offer">Договор оферты</a>
-        <a href="/terms">Пользовательское соглашение</a>
-        <a href="/privacy">Политика конфиденциальности</a>
-        <a href="/consent">Согласие на обработку ПДн</a>
+
+      <nav class="footer-links" aria-label="Правовые документы и разделы">
+        <a href="/offer" class="caption-1">Договор публичной оферты</a>
+        <a href="/terms" class="caption-1">Пользовательское соглашение</a>
+        <a href="/privacy" class="caption-1">Политика конфиденциальности</a>
+        <a href="/consent" class="caption-1">Согласие на обработку ПДн</a>
+        <a href="https://app.transcripter.space" class="caption-1" rel="noopener">Личный кабинет MiniApp</a>
       </nav>
     </div>
   </footer>
 
-  <!-- Native Modal Checkout Dialog (`dialog` & `prevent-page-scroll-under-modal-dialog` guides: no role="dialog", no aria-modal) -->
+  <!-- NATIVE MODAL CHECKOUT DIALOG (`dialog`, `prevent-page-scroll-under-modal-dialog`, `validate-input-after-interaction`) -->
   <dialog id="checkout-dialog" closedby="any" aria-labelledby="checkout-dialog-title">
     <div class="dialog-shell">
       <div class="dialog-head">
-        <h1 id="checkout-dialog-title">Оформление пакета минут</h1>
-        <button type="button" id="checkout-close-btn" class="dialog-close-btn" aria-label="Закрыть окно оплаты">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="18" x2="6" y1="6" y2="18"></line>
-            <line x1="6" x2="18" y1="6" y2="18"></line>
+        <h1 id="checkout-dialog-title" class="heading-6">Оплата пакета минут</h1>
+        <button type="button" id="checkout-close-btn" class="icon-close-btn" aria-label="Закрыть окно оплаты">
+          <!-- Phosphor X -->
+          <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="200" y1="56" x2="56" y2="200"></line>
+            <line x1="200" y1="200" x2="56" y2="56"></line>
           </svg>
         </button>
       </div>
 
-      <div class="selected-plan-summary">
-        <span id="dialog-plan-name" class="selected-plan-title">Пакет Профи (600 минут)</span>
-        <span id="dialog-plan-price" class="selected-plan-price">1 490 ₽</span>
+      <div class="plan-summary-bar">
+        <span id="dialog-plan-name" class="title-3">Пакет Профи (600 минут)</span>
+        <span id="dialog-plan-price" class="title-2 mono-num" style="color: var(--accent)">1 490 ₽</span>
       </div>
 
-      <div class="miniapp-fast-box">
-        <p><strong>Рекомендуемый способ:</strong> откройте оплату внутри Telegram MiniApp, чтобы система автоматически определила ваш <code>Telegram ID</code> и мгновенно зачислила минуты на баланс.</p>
-        <a id="miniapp-direct-pay-link" href="https://t.me/Transcription_Sammari_bot?start=pay_pro_600" class="btn btn-primary btn-block" rel="noopener">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M22 2L11 13"></path>
-            <path d="M22 2L15 22l-4-9-9-4 20-7z"></path>
-          </svg>
+      <div class="miniapp-priority-box">
+        <p class="body-6"><strong style="color: var(--text-primary)">Рекомендуемый способ:</strong> перейдите к оплате внутри Telegram MiniApp, чтобы система автоматически проверила ваш <code>Telegram ID</code> и сразу начислила минуты на баланс.</p>
+        <a id="miniapp-direct-pay-link" href="https://t.me/Transcription_Sammari_bot?start=pay_pro_600" class="btn btn-accent button-sm btn-full" rel="noopener">
           <span>Открыть оплату в Telegram MiniApp</span>
+          <svg viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="64" y1="192" x2="192" y2="64"></line>
+            <polyline points="88 64 192 64 192 168"></polyline>
+          </svg>
         </a>
       </div>
 
-      <div class="divider-label">или оплатите картой / СБП (Т-Банк) с сайта по вашему Telegram ID</div>
+      <p class="caption-4" style="color: var(--text-muted)">Или оплатите картой и СБП (Т Банк) с сайта по вашему Telegram ID:</p>
 
       <form id="checkout-form" class="checkout-form" novalidate>
         <input type="hidden" id="checkout-plan-id" name="plan_id" value="pro_600">
 
         <div class="form-field">
-          <label for="checkout-tg">Ваш Telegram ID или @username</label>
-          <span id="tg-hint" class="field-hint">Формат: числовой ID (например, 1602970372) или @username после запуска бота</span>
+          <label for="checkout-tg" class="title-4">Ваш Telegram ID или имя профиля</label>
+          <span id="tg-hint" class="caption-4 field-hint">Формат: числовой ID (от 5 цифр) или @username после запуска бота</span>
           <input
             type="text"
             id="checkout-tg"
@@ -505,15 +778,16 @@
             aria-describedby="tg-hint"
             data-error="tg-error"
           >
-          <div id="tg-error" class="field-error">
-            <svg role="img" aria-label="Ошибка" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
-            <span>Укажите числовой Telegram ID (5-15 цифр) или @username (от 4 символов).</span>
+          <div id="tg-error" class="field-error caption-4">
+            <!-- Phosphor WarningCircle -->
+            <svg role="img" aria-label="Ошибка" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="96"></circle><line x1="128" y1="80" x2="128" y2="136"></line><circle cx="128" cy="172" r="8" fill="currentColor"></circle></svg>
+            <span>Укажите числовой Telegram ID (от 5 до 15 цифр) или @username.</span>
           </div>
         </div>
 
         <div class="form-field">
-          <label for="checkout-email">E-mail для кассового чека (54-ФЗ)</label>
-          <span id="email-hint" class="field-hint">Формат: name@example.ru</span>
+          <label for="checkout-email" class="title-4">Электронная почта для чека (закон 54 ФЗ)</label>
+          <span id="email-hint" class="caption-4 field-hint">Формат: name@example.ru</span>
           <input
             type="email"
             id="checkout-email"
@@ -524,14 +798,14 @@
             aria-describedby="email-hint"
             data-error="email-error"
           >
-          <div id="email-error" class="field-error">
-            <svg role="img" aria-label="Ошибка" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
-            <span>Введите корректный адрес электронной почты в формате name@example.ru.</span>
+          <div id="email-error" class="field-error caption-4">
+            <svg role="img" aria-label="Ошибка" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="96"></circle><line x1="128" y1="80" x2="128" y2="136"></line><circle cx="128" cy="172" r="8" fill="currentColor"></circle></svg>
+            <span>Введите адрес электронной почты в формате name@example.ru.</span>
           </div>
         </div>
 
         <div class="consent-field">
-          <label class="consent-label" for="checkout-consent">
+          <label class="consent-label caption-4" for="checkout-consent">
             <input
               type="checkbox"
               id="checkout-consent"
@@ -541,19 +815,25 @@
               data-error="consent-error"
             >
             <span>
-              Я принимаю условия <a href="/offer" target="_blank" rel="noopener">Договора публичной оферты</a> и <a href="/terms" target="_blank" rel="noopener">Пользовательского соглашения</a>, ознакомлен(а) с <a href="/privacy" target="_blank" rel="noopener">Политикой конфиденциальности</a> и даю <a href="/consent" target="_blank" rel="noopener">Согласие на обработку персональных данных</a>.
+              Я принимаю условия <a href="/offer" target="_blank" rel="noopener">Договора публичной оферты</a> и <a href="/terms" target="_blank" rel="noopener">Пользовательского соглашения</a>, подтверждаю ознакомление с <a href="/privacy" target="_blank" rel="noopener">Политикой конфиденциальности</a> и даю <a href="/consent" target="_blank" rel="noopener">Согласие на обработку персональных данных</a>.
             </span>
           </label>
-          <div id="consent-error" class="field-error">
-            <svg role="img" aria-label="Ошибка" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></svg>
-            <span>Для перехода к оплате отметьте согласие с условиями оферты и обработкой персональных данных.</span>
+          <div id="consent-error" class="field-error caption-4">
+            <svg role="img" aria-label="Ошибка" viewBox="0 0 256 256" fill="none" stroke="currentColor" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"><circle cx="128" cy="128" r="96"></circle><line x1="128" y1="80" x2="128" y2="136"></line><circle cx="128" cy="172" r="8" fill="currentColor"></circle></svg>
+            <span>Отметьте согласие с условиями оферты и обработкой персональных данных.</span>
           </div>
         </div>
 
-        <div id="checkout-feedback" class="checkout-feedback" role="status" hidden></div>
+        <!-- B9: Layout-shaped Skeleton Loader -->
+        <div id="checkout-skeleton" class="checkout-skeleton" aria-hidden="true" hidden>
+          <div class="skeleton-line"></div>
+          <div class="skeleton-line skeleton-line-short"></div>
+        </div>
 
-        <button type="submit" id="checkout-submit-btn" class="btn btn-secondary btn-block btn-lg">
-          <span id="checkout-submit-label">Оплатить 1 490 ₽ через Т-Банк</span>
+        <div id="checkout-feedback" class="checkout-feedback body-6" role="status" hidden></div>
+
+        <button type="submit" id="checkout-submit-btn" class="btn btn-secondary button-md btn-full">
+          <span id="checkout-submit-label">Оплатить 1 490 ₽ через Т Банк</span>
         </button>
       </form>
     </div>

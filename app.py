@@ -1,4 +1,4 @@
-"""FastAPI application for https://transcripter.space (Landing, Tariffs, Legal Docs, T-Bank EACQ v2)."""
+"""FastAPI application for https://transcripter.space (Elaya Design System, Tariffs, Legal Docs, T-Bank EACQ v2)."""
 
 import hashlib
 import hmac
@@ -18,8 +18,9 @@ from fastapi import FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from legal_docs import LEGAL_DOCS, render_legal_document
+from legal_docs import render_legal_document, render_not_found_page
 from tariffs import BOT_URL, BOT_USERNAME, LEGAL_ENTITY, MINIAPP_URL, PAID_TARIFFS, SITE_URL, TARIFFS, TARIFFS_BY_ID
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
@@ -42,6 +43,13 @@ app = FastAPI(
     redoc_url=None,
 )
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
+
+
+@app.exception_handler(StarletteHTTPException)
+async def custom_http_exception_handler(request: Request, exc: StarletteHTTPException):
+    if exc.status_code == 404 and not request.url.path.startswith("/api/"):
+        return HTMLResponse(render_not_found_page(), status_code=404)
+    return PlainTextResponse(str(exc.detail), status_code=exc.status_code)
 
 
 def _get_tinkoff_credentials() -> Dict[str, str]:
@@ -113,14 +121,19 @@ TG_PATTERN = re.compile(r"^(@?[A-Za-z0-9_]{4,32}|[0-9]{5,15})$")
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 
-@app.get("/healthz")
+@app.api_route("/healthz", methods=["GET", "HEAD"])
 async def healthz():
     return {"ok": True, "service": "transcripter-space"}
 
 
-@app.get("/robots.txt", response_class=PlainTextResponse)
+@app.api_route("/robots.txt", methods=["GET", "HEAD"], response_class=PlainTextResponse)
 async def robots_txt():
     return f"User-agent: *\nAllow: /\nHost: {SITE_URL}\n"
+
+
+@app.api_route("/favicon.ico", methods=["GET", "HEAD"])
+async def favicon_ico():
+    return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
 
 
 @app.get("/api/tariffs")
@@ -156,7 +169,7 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
     if not req.accepted_legal:
         raise HTTPException(
             status_code=400,
-            detail="Необходимо подтвердить согласие с Договором оферты, Пользовательским соглашением и обработкой персональных данных.",
+            detail="Подтвердите согласие с Договором оферты, Пользовательским соглашением и обработкой персональных данных.",
         )
 
     plan = TARIFFS_BY_ID.get(req.plan_id)
@@ -177,7 +190,7 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
         raise HTTPException(
             status_code=503,
             detail=(
-                "Платежный терминал Т-Кассы для сайта ожидает подключения боевых ключей после модерации. "
+                "Платежный терминал сайта ожидает активации ключей после модерации. "
                 "Для моментальной привязки минут откройте оплату выбранного пакета в Telegram MiniApp: "
             ),
         )
@@ -224,10 +237,10 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
         resp_data = _post_json(f"{TINKOFF_API_URL}/Init", init_payload)
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
         log.error("T-Kassa Init network error: %s", exc)
-        raise HTTPException(status_code=502, detail="Не удалось соединиться с платежным шлюзом Т-Кассы.") from exc
+        raise HTTPException(status_code=502, detail="Не удалось соединиться с платежным шлюзом Т Кассы.") from exc
 
     if not resp_data.get("Success") or not resp_data.get("PaymentURL"):
-        msg = resp_data.get("Message") or resp_data.get("Details") or "Ошибка инициализации платежа Т-Кассы"
+        msg = resp_data.get("Message") or resp_data.get("Details") or "Ошибка инициализации платежа Т Кассы"
         log.warning("T-Kassa Init rejected: %s", resp_data)
         raise HTTPException(status_code=400, detail=str(msg))
 
@@ -311,26 +324,26 @@ async def api_tinkoff_webhook(request: Request):
     return "OK"
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def page_home():
     return FileResponse(STATIC_DIR / "index.html", media_type="text/html; charset=utf-8")
 
 
-@app.get("/offer", response_class=HTMLResponse)
+@app.api_route("/offer", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def page_offer():
     return HTMLResponse(render_legal_document("offer"))
 
 
-@app.get("/terms", response_class=HTMLResponse)
+@app.api_route("/terms", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def page_terms():
     return HTMLResponse(render_legal_document("terms"))
 
 
-@app.get("/privacy", response_class=HTMLResponse)
+@app.api_route("/privacy", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def page_privacy():
     return HTMLResponse(render_legal_document("privacy"))
 
 
-@app.get("/consent", response_class=HTMLResponse)
+@app.api_route("/consent", methods=["GET", "HEAD"], response_class=HTMLResponse)
 async def page_consent():
     return HTMLResponse(render_legal_document("consent"))
