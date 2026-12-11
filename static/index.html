@@ -19,8 +19,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/tokens.css?v=20261211c">
-  <link rel="stylesheet" href="/static/styles.css?v=20261211c">
+  <link rel="stylesheet" href="/static/tokens.css?v=20261211g">
+  <link rel="stylesheet" href="/static/styles.css?v=20261211g">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -789,6 +789,26 @@
           </div>
         </div>
 
+        <div class="form-field">
+          <label for="checkout-promo" class="title-4">Промокод на скидку (необязательно)</label>
+          <span id="web-promo-hint" class="caption-4 field-hint">Введите промокод и нажмите «Применить» для пересчета стоимости</span>
+          <div class="promo-inline-row">
+            <input
+              type="text"
+              id="checkout-promo"
+              name="promo_code"
+              class="text-input mono-num"
+              maxlength="32"
+              autocomplete="off"
+              aria-describedby="web-promo-hint"
+              placeholder="Например: NEURO20"
+            >
+            <button type="button" id="checkout-promo-btn" class="btn btn-secondary button-sm">Применить</button>
+            <button type="button" id="checkout-promo-clear" class="btn btn-secondary button-sm" hidden>Сбросить</button>
+          </div>
+          <div id="checkout-promo-msg" class="checkout-feedback caption-2" role="status" aria-live="polite" hidden></div>
+        </div>
+
         <div class="consent-field">
           <label class="consent-label caption-4" for="checkout-consent">
             <input
@@ -823,6 +843,6 @@
     </div>
   </dialog>
 
-  <script src="/static/app.js?v=20261211c" defer></script>
+  <script src="/static/app.js?v=20261211g" defer></script>
 </body>
 </html>

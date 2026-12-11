@@ -1572,6 +1572,30 @@ dialog::backdrop {
 
 .checkout-feedback[hidden] { display: none; }
 
+.promo-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-75);
+}
+
+.promo-inline-row .text-input {
+  flex: 1 1 11rem;
+  text-transform: uppercase;
+}
+
+.checkout-feedback[data-tone="error"] {
+  border-color: var(--state-error);
+  background: var(--state-error-bg);
+  color: #fecdd3;
+}
+
+.price-strike {
+  color: var(--text-muted);
+  text-decoration: line-through;
+  font-size: var(--size-sm);
+  margin-inline-end: var(--spacing-75);
+}
+
 /* Scroll Reveals */
 .js-ready .reveal-section {
   opacity: 0;

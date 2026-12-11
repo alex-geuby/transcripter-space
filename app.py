@@ -115,6 +115,12 @@ class WebPaymentInitRequest(BaseModel):
     telegram_account: str = Field(..., min_length=4, max_length=64)
     email: str = Field(..., min_length=5, max_length=120)
     accepted_legal: bool = Field(...)
+    promo_code: str = Field(default="", max_length=32)
+
+
+class PromoCheckRequest(BaseModel):
+    code: str = Field(..., min_length=1, max_length=32)
+    plan_id: str = Field(default="pro_600", min_length=2, max_length=32)
 
 
 TG_PATTERN = re.compile(r"^(@?[A-Za-z0-9_]{4,32}|[0-9]{5,15})$")
@@ -164,6 +170,30 @@ async def api_tinkoff_status():
     }
 
 
+@app.post("/api/payments/promo/check")
+async def api_promo_check(req: PromoCheckRequest):
+    code_clean = req.code.strip()
+    if not code_clean:
+        raise HTTPException(status_code=400, detail="Введите промокод.")
+    try:
+        data = _post_json(
+            f"{MINIAPP_API_BASE}/api/payments/promo/check",
+            {"code": code_clean, "plan_id": req.plan_id.strip()},
+            timeout=8.0,
+        )
+        return data
+    except urllib.error.HTTPError as exc:
+        try:
+            err_json = json.loads(exc.read().decode("utf-8", errors="replace"))
+            msg = err_json.get("error") or err_json.get("detail") or "Промокод недействителен"
+        except Exception:
+            msg = "Промокод недействителен"
+        raise HTTPException(status_code=400, detail=str(msg)) from exc
+    except Exception as exc:
+        log.error("Promo check proxy failed: %s", exc)
+        raise HTTPException(status_code=502, detail="Не удалось проверить промокод на сервере.") from exc
+
+
 @app.post("/api/payments/tinkoff/init")
 async def api_tinkoff_init(req: WebPaymentInitRequest):
     if not req.accepted_legal:
@@ -184,7 +214,36 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
     if not EMAIL_PATTERN.match(email):
         raise HTTPException(status_code=400, detail="Укажите корректный адрес электронной почты для кассового чека.")
 
-    deeplink = f"{BOT_URL}?start=pay_{plan['id']}"
+    orig_rub = int(plan["price_rub"])
+    final_rub = orig_rub
+    discount_rub = 0
+    applied_code = ""
+    discount_label = ""
+    raw_promo = (req.promo_code or "").strip()
+    if raw_promo:
+        try:
+            p_resp = _post_json(
+                f"{MINIAPP_API_BASE}/api/payments/promo/check",
+                {"code": raw_promo, "plan_id": plan["id"]},
+                timeout=8.0,
+            )
+            p_info = p_resp.get("promo") or {}
+            if p_info.get("applied"):
+                final_rub = int(p_info["final_rub"])
+                discount_rub = int(p_info["discount_rub"])
+                applied_code = str(p_info["code"])
+                discount_label = str(p_info.get("discount_label") or "")
+        except urllib.error.HTTPError as exc:
+            try:
+                err_json = json.loads(exc.read().decode("utf-8", errors="replace"))
+                msg = err_json.get("error") or "Промокод недействителен"
+            except Exception:
+                msg = "Промокод недействителен"
+            raise HTTPException(status_code=400, detail=str(msg)) from exc
+        except Exception as exc:
+            raise HTTPException(status_code=502, detail="Не удалось проверить промокод перед оплатой.") from exc
+
+    deeplink = f"{BOT_URL}?start=pay_{plan['id']}__{applied_code}" if applied_code else f"{BOT_URL}?start=pay_{plan['id']}"
     tk = _get_tinkoff_credentials()
     if not tk["terminal_key"] or not tk["password"]:
         raise HTTPException(
@@ -195,32 +254,37 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
             ),
         )
 
-    amount_kopecks = plan["price_rub"] * 100
+    amount_kopecks = final_rub * 100
     ts_part = datetime.now(timezone.utc).strftime("%m%d%H%M%S")
     clean_tg_suffix = re.sub(r"[^A-Za-z0-9]", "", tg_acc)[-8:] or "web"
     order_id = f"TRW-{ts_part}-{clean_tg_suffix}"
     taxation = os.getenv("TINKOFF_TAXATION", "usn_income").strip() or "usn_income"
+    promo_suffix = f", промокод {applied_code} ({discount_label})" if applied_code else ""
+
+    data_meta = {
+        "telegram_account": tg_acc,
+        "plan_id": plan["id"],
+        "minutes": str(plan["minutes"]),
+        "Email": email[:64],
+    }
+    if applied_code:
+        data_meta["promo_code"] = applied_code
 
     init_payload: Dict[str, Any] = {
         "TerminalKey": tk["terminal_key"],
         "Amount": amount_kopecks,
         "OrderId": order_id,
-        "Description": f"Пакет Transcripter «{plan['name']}» ({plan['minutes']} мин) для {tg_acc}"[:140],
+        "Description": f"Пакет Transcripter «{plan['name']}» ({plan['minutes']} мин{promo_suffix}) для {tg_acc}"[:140],
         "NotificationURL": f"{MINIAPP_API_BASE}/api/payments/tinkoff/webhook",
         "SuccessURL": f"{MINIAPP_URL}/?paid=1&order={order_id}",
         "FailURL": f"{PUBLIC_BASE_URL}/#tariffs",
-        "DATA": {
-            "telegram_account": tg_acc,
-            "plan_id": plan["id"],
-            "minutes": str(plan["minutes"]),
-            "Email": email[:64],
-        },
+        "DATA": data_meta,
         "Receipt": {
             "Email": email[:64],
             "Taxation": taxation,
             "Items": [
                 {
-                    "Name": f"Лицензия на ПО «Transcripter»: пакет {plan['name']} ({plan['minutes']} мин)"[:128],
+                    "Name": f"Лицензия на ПО «Transcripter»: пакет {plan['name']} ({plan['minutes']} мин{promo_suffix})"[:128],
                     "Price": amount_kopecks,
                     "Quantity": 1.00,
                     "Amount": amount_kopecks,
@@ -240,9 +304,11 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
         raise HTTPException(status_code=502, detail="Не удалось соединиться с платежным шлюзом Т Кассы.") from exc
 
     if not resp_data.get("Success") or not resp_data.get("PaymentURL"):
-        msg = resp_data.get("Message") or resp_data.get("Details") or "Ошибка инициализации платежа Т Кассы"
+        details = str(resp_data.get("Details") or "").strip()
+        message = str(resp_data.get("Message") or "").strip()
+        msg = f"{message} {details}".strip() if (details and details != message) else (message or details or "Ошибка инициализации платежа Т Кассы")
         log.warning("T-Kassa Init rejected: %s", resp_data)
-        raise HTTPException(status_code=400, detail=str(msg))
+        raise HTTPException(status_code=400, detail=msg)
 
     store = _read_orders()
     store.setdefault("orders", {})[order_id] = {
@@ -250,7 +316,10 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
         "payment_id": str(resp_data.get("PaymentId") or ""),
         "plan_id": plan["id"],
         "minutes": plan["minutes"],
-        "amount_rub": plan["price_rub"],
+        "amount_rub": final_rub,
+        "original_amount_rub": orig_rub,
+        "discount_rub": discount_rub,
+        "promo_code": applied_code,
         "telegram_account": tg_acc,
         "email": email,
         "status": "NEW",
@@ -265,6 +334,10 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
             "telegram_account": tg_acc,
             "plan_id": plan["id"],
             "email": email,
+            "amount_rub": final_rub,
+            "original_amount_rub": orig_rub,
+            "discount_rub": discount_rub,
+            "promo_code": applied_code,
             "ts": int(time.time()),
         }
         reg_msg = f"{reg_body['order_id']}:{reg_body['telegram_account']}:{reg_body['plan_id']}:{reg_body['ts']}"
@@ -324,6 +397,9 @@ async def api_tinkoff_webhook(request: Request):
                 "plan_id": order["plan_id"],
                 "minutes": order["minutes"],
                 "amount_rub": order["amount_rub"],
+                "original_amount_rub": order.get("original_amount_rub", order["amount_rub"]),
+                "discount_rub": order.get("discount_rub", 0),
+                "promo_code": order.get("promo_code", ""),
                 "email": order["email"],
                 "ts": int(time.time()),
             }

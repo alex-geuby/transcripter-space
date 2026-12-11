@@ -505,10 +505,107 @@
   const closeBtn = document.getElementById("checkout-close-btn");
 
   const PLANS = {
-    start_120: { name: "Пакет Старт (120 минут)", price: "390 ₽" },
-    pro_600: { name: "Пакет Профи (600 минут)", price: "1 490 ₽" },
-    biz_2000: { name: "Пакет Бизнес (2 000 минут)", price: "3 990 ₽" },
+    start_120: { name: "Пакет Старт (120 минут)", price: "390 ₽", priceRub: 390 },
+    pro_600: { name: "Пакет Профи (600 минут)", price: "1 490 ₽", priceRub: 1490 },
+    biz_2000: { name: "Пакет Бизнес (2 000 минут)", price: "3 990 ₽", priceRub: 3990 },
   };
+
+  const promoField = document.getElementById("checkout-promo");
+  const promoBtn = document.getElementById("checkout-promo-btn");
+  const promoClearBtn = document.getElementById("checkout-promo-clear");
+  const promoMsgBox = document.getElementById("checkout-promo-msg");
+  let activeWebPromo = null;
+
+  const fmtRub = (n) => String(Math.round(Number(n) || 0)).replace(/\B(?=(\d{3})+(?!\d))/g, " ") + " ₽";
+
+  const syncDialogPriceUI = () => {
+    const planId = planInput ? planInput.value : "pro_600";
+    const meta = PLANS[planId] || PLANS.pro_600;
+    const matched = activeWebPromo && activeWebPromo.applied && activeWebPromo.plan_id === planId;
+    if (planNameEl) planNameEl.textContent = meta.name;
+    if (matched && activeWebPromo.discount_rub > 0) {
+      if (planPriceEl) {
+        planPriceEl.innerHTML = `<span class="price-strike">${meta.price}</span><span>${fmtRub(activeWebPromo.final_rub)}</span>`;
+      }
+      if (submitLabel) {
+        submitLabel.textContent = `Оплатить ${fmtRub(activeWebPromo.final_rub)} через Т Банк (${activeWebPromo.discount_label})`;
+      }
+      if (miniappPayLink) {
+        miniappPayLink.href = `https://t.me/Transcription_Sammari_bot?start=${encodeURIComponent(`pay_${planId}__${activeWebPromo.code}`)}`;
+      }
+    } else {
+      if (planPriceEl) planPriceEl.textContent = meta.price;
+      if (submitLabel) submitLabel.textContent = `Оплатить ${meta.price} через Т Банк`;
+      if (miniappPayLink) {
+        miniappPayLink.href = `https://t.me/Transcription_Sammari_bot?start=pay_${encodeURIComponent(planId)}`;
+      }
+    }
+  };
+
+  const applyWebPromo = async (silentIfEmpty = false) => {
+    const raw = (promoField?.value || "").trim();
+    const planId = planInput ? planInput.value : "pro_600";
+    if (!raw) {
+      activeWebPromo = null;
+      if (promoClearBtn) promoClearBtn.hidden = true;
+      if (promoMsgBox && silentIfEmpty) promoMsgBox.hidden = true;
+      syncDialogPriceUI();
+      return;
+    }
+    if (promoBtn) promoBtn.disabled = true;
+    try {
+      const r = await fetch("/api/payments/promo/check", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: raw, plan_id: planId }),
+      });
+      const d = await r.json();
+      if (r.ok && d.ok && d.promo?.applied) {
+        activeWebPromo = d.promo;
+        promoField.value = d.promo.code;
+        if (promoClearBtn) promoClearBtn.hidden = false;
+        if (promoMsgBox) {
+          promoMsgBox.hidden = false;
+          delete promoMsgBox.dataset.tone;
+          promoMsgBox.textContent =
+            `Промокод ${d.promo.code} (${d.promo.discount_label}) применен: к оплате ${fmtRub(d.promo.final_rub)} (скидка ${fmtRub(d.promo.discount_rub)}).`;
+        }
+      } else {
+        activeWebPromo = null;
+        if (promoClearBtn) promoClearBtn.hidden = false;
+        if (promoMsgBox) {
+          promoMsgBox.hidden = false;
+          promoMsgBox.dataset.tone = "error";
+          promoMsgBox.textContent = d.detail || d.error || "Промокод не найден или не подходит к выбранному пакету.";
+        }
+      }
+    } catch {
+      activeWebPromo = null;
+      if (promoMsgBox) {
+        promoMsgBox.hidden = false;
+        promoMsgBox.dataset.tone = "error";
+        promoMsgBox.textContent = "Ошибка проверки промокода. Попробуйте еще раз.";
+      }
+    } finally {
+      if (promoBtn) promoBtn.disabled = false;
+      syncDialogPriceUI();
+    }
+  };
+
+  promoBtn?.addEventListener("click", () => applyWebPromo(false));
+  promoField?.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      applyWebPromo(false);
+    }
+  });
+  promoClearBtn?.addEventListener("click", () => {
+    if (promoField) promoField.value = "";
+    activeWebPromo = null;
+    promoClearBtn.hidden = true;
+    if (promoMsgBox) promoMsgBox.hidden = true;
+    syncDialogPriceUI();
+  });
 
   if (dialog) {
     dialog.addEventListener("close", () => {
@@ -525,19 +622,17 @@
     document.querySelectorAll("[data-select-plan]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const planId = btn.getAttribute("data-select-plan");
-        const meta = PLANS[planId] || PLANS.pro_600;
         if (planInput) planInput.value = planId;
-        if (planNameEl) planNameEl.textContent = meta.name;
-        if (planPriceEl) planPriceEl.textContent = meta.price;
-        if (submitLabel) submitLabel.textContent = `Оплатить ${meta.price} через Т Банк`;
-        if (miniappPayLink) {
-          miniappPayLink.href = `https://t.me/Transcription_Sammari_bot?start=pay_${encodeURIComponent(planId)}`;
-        }
         if (feedbackBox) {
           feedbackBox.hidden = true;
           feedbackBox.textContent = "";
         }
         if (skeletonBox) skeletonBox.hidden = true;
+        if ((promoField?.value || "").trim()) {
+          applyWebPromo(true);
+        } else {
+          syncDialogPriceUI();
+        }
         dialog.showModal();
       });
     });
@@ -572,6 +667,7 @@
             telegram_account: tgTarget,
             email: email,
             accepted_legal: consent,
+            promo_code: activeWebPromo?.applied ? activeWebPromo.code : (promoField?.value || "").trim(),
           }),
         });
         const data = await resp.json();
