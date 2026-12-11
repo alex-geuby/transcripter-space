@@ -158,7 +158,7 @@ async def api_tinkoff_status():
     return {
         "provider": "T-Kassa (Tinkoff EACQ v2)",
         "api_endpoint": f"{TINKOFF_API_URL}/Init",
-        "webhook_url": f"{PUBLIC_BASE_URL}/api/payments/tinkoff/webhook",
+        "webhook_url": f"{MINIAPP_API_BASE}/api/payments/tinkoff/webhook",
         "configured": has_creds,
         "terminal_mode": "DEMO" if is_demo else ("LIVE" if has_creds else "AWAITING_KEYS"),
     }
@@ -206,7 +206,7 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
         "Amount": amount_kopecks,
         "OrderId": order_id,
         "Description": f"Пакет Transcripter «{plan['name']}» ({plan['minutes']} мин) для {tg_acc}"[:140],
-        "NotificationURL": f"{PUBLIC_BASE_URL}/api/payments/tinkoff/webhook",
+        "NotificationURL": f"{MINIAPP_API_BASE}/api/payments/tinkoff/webhook",
         "SuccessURL": f"{MINIAPP_URL}/?paid=1&order={order_id}",
         "FailURL": f"{PUBLIC_BASE_URL}/#tariffs",
         "DATA": {
@@ -257,6 +257,27 @@ async def api_tinkoff_init(req: WebPaymentInitRequest):
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
     _write_orders(store)
+
+    if INTERNAL_SYNC_SECRET and MINIAPP_API_BASE:
+        reg_body = {
+            "order_id": order_id,
+            "payment_id": str(resp_data.get("PaymentId") or ""),
+            "telegram_account": tg_acc,
+            "plan_id": plan["id"],
+            "email": email,
+            "ts": int(time.time()),
+        }
+        reg_msg = f"{reg_body['order_id']}:{reg_body['telegram_account']}:{reg_body['plan_id']}:{reg_body['ts']}"
+        reg_sig = hmac.new(INTERNAL_SYNC_SECRET.encode("utf-8"), reg_msg.encode("utf-8"), hashlib.sha256).hexdigest()
+        try:
+            _post_json(
+                f"{MINIAPP_API_BASE}/api/internal/register-web-order",
+                reg_body,
+                headers={"X-Internal-Signature": reg_sig},
+                timeout=8.0,
+            )
+        except Exception as exc:
+            log.error("Failed to pre-register web order %s in MiniApp DB: %s", order_id, exc)
 
     return {
         "ok": True,
