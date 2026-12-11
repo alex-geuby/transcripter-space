@@ -98,10 +98,10 @@
   --dur-move: 500ms;
   --dur-reveal: 700ms;
 
-  /* Z-Index Scale */
+  /* Z-Index Scale (nav above mobile menu so animated toggle button stays clickable) */
   --z-base: 1;
   --z-grain: 2;
-  --z-nav: 30;
-  --z-menu: 40;
+  --z-menu: 30;
+  --z-nav: 40;
   --z-skip: 50;
 }

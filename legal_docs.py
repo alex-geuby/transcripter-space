@@ -20,8 +20,8 @@ def _shared_shell(title: str, description: str, main_inner_html: str) -> str:
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/static/tokens.css">
-  <link rel="stylesheet" href="/static/styles.css">
+  <link rel="stylesheet" href="/static/tokens.css?v=20261211b">
+  <link rel="stylesheet" href="/static/styles.css?v=20261211b">
 </head>
 <body>
   <a href="#main-content" class="skip-link button-sm">Перейти к основному содержанию</a>

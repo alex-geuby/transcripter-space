@@ -173,6 +173,7 @@ address {
   background-clip: text;
   color: transparent;
   max-inline-size: var(--hero-measure);
+  padding-block-end: var(--spacing-75);
 }
 
 .hero-submeasure {
@@ -611,6 +612,14 @@ code {
   gap: var(--spacing-600);
 }
 
+@media (min-width: 1080px) {
+  .hero-layout {
+    grid-template-columns: 1.04fr 0.96fr;
+    align-items: center;
+    gap: var(--spacing-600);
+  }
+}
+
 .hero-header-stack {
   display: grid;
   gap: var(--spacing-300);
@@ -626,13 +635,20 @@ code {
 }
 
 .hero-proof-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--spacing-300);
-  padding-block-start: var(--spacing-200);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--spacing-200);
+  padding-block-start: var(--spacing-300);
   border-block-start: 1px solid var(--border-base);
   inline-size: 100%;
   max-inline-size: var(--hero-measure);
+}
+
+@media (min-width: 560px) {
+  .hero-proof-strip {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-300);
+  }
 }
 
 .proof-stat {
